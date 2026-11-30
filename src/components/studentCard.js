@@ -15,6 +15,7 @@ const StudentCard = ({ student, onEdit, onDelete }) => {
       <div className={styles.details}>
         <p><strong>Email:</strong> {student.email}</p>
         <p><strong>Phone:</strong> {student.phone}</p>
+        <p><strong>Section:</strong> {student.section || 'Unassigned'}</p>
         <p><strong>Enrolled:</strong> {student.enrollmentDate ? new Date(student.enrollmentDate).toLocaleDateString() : '—'}</p>
         
         {student.courses?.length > 0 && (

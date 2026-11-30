@@ -1,0 +1,22 @@
+.page { display: grid; gap: 1.25rem; }
+.header { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+.header h1 { margin: 0; }
+.header p { margin: .45rem 0 0; color: #667085; }
+.dateField { display: grid; gap: .35rem; color: #344054; font-weight: 600; }
+.dateField input, .dateField select, .table select { min-height: 40px; padding: .45rem .65rem; border: 1px solid #cfd6e2; border-radius: 6px; background: white; }
+.summary { display: flex; flex-wrap: wrap; gap: .65rem 1rem; padding: 1rem; border: 1px solid #e5eaf2; border-radius: 8px; background: white; color: #475467; }
+.summary strong { color: #172033; }
+.tableWrap { overflow-x: auto; border: 1px solid #e5eaf2; border-radius: 8px; background: white; }
+.table { width: 100%; border-collapse: collapse; text-align: left; }
+.table th, .table td { padding: .8rem 1rem; border-bottom: 1px solid #edf0f5; }
+.table thead th { background: #f8f9fc; color: #475467; font-size: .9rem; }
+.table tbody tr:last-child th, .table tbody tr:last-child td { border-bottom: 0; }
+.table tbody th { font-weight: 600; }
+.table select { width: 160px; }
+.saveButton { justify-self: start; border: 0; border-radius: 6px; padding: .7rem 1rem; background: #2855c5; color: white; font-weight: 700; cursor: pointer; }
+.saveButton:disabled { cursor: not-allowed; opacity: .65; }
+.error, .success, .empty { margin: 0; padding: .8rem 1rem; border-radius: 6px; }
+.error { background: #fef3f2; color: #b42318; }
+.success { background: #ecfdf3; color: #027a48; }
+.empty { color: #667085; background: white; }
+@media (max-width: 600px) { .header { align-items: stretch; flex-direction: column; } }

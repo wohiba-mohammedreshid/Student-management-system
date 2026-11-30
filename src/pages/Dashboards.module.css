@@ -1,0 +1,39 @@
+.page { display: grid; gap: 1.25rem; }
+.header { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+.header h1 { margin: 0; }
+.header p { margin: .45rem 0 0; color: #667085; }
+.date { color: #667085; white-space: nowrap; }
+.teacherControls { display: flex; align-items: end; gap: 1rem; }
+.selector { display: grid; gap: .35rem; color: #475467; font-weight: 600; }
+.selector select { min-height: 40px; min-width: 180px; padding: .45rem .65rem; border: 1px solid #cfd6e2; border-radius: 6px; background: white; }
+.sectionAssignments { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; color: #475467; }
+.sectionAssignments span { padding: .35rem .6rem; border-radius: 999px; background: #e8efff; color: #214fc4; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+.stat { display: grid; gap: .5rem; padding: 1.2rem; border: 1px solid #e5eaf2; border-radius: 10px; background: #fff; color: #667085; }
+.stat strong { color: #172033; font-size: 1.75rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.actions button { min-height: 40px; padding: .6rem .9rem; border: 0; border-radius: 6px; background: #2855c5; color: white; font-weight: 700; cursor: pointer; }
+.profile, .followUp { padding: 1.25rem; border: 1px solid #e5eaf2; border-radius: 10px; background: white; }
+.profile h2, .followUp h2 { margin-top: 0; }
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.details div { display: grid; gap: .25rem; }
+.details dt { color: #667085; font-size: .9rem; }
+.details dd { margin: 0; font-weight: 600; }
+.selector { display: grid; gap: .35rem; color: #475467; font-weight: 600; }
+.selector select { min-height: 40px; min-width: 200px; padding: .45rem .65rem; border: 1px solid #cfd6e2; border-radius: 6px; background: white; }
+.courses { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
+.courses li { padding: .4rem .65rem; border-radius: 999px; background: #edf1f7; color: #344054; }
+.enrollForm { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin-top: 1rem; }
+.enrollForm label { flex-basis: 100%; color: #475467; font-weight: 600; }
+.enrollForm select { min-height: 40px; min-width: 220px; padding: .45rem .65rem; border: 1px solid #cfd6e2; border-radius: 6px; background: white; }
+.enrollForm button { min-height: 40px; padding: .55rem .9rem; border: 0; border-radius: 6px; background: #2855c5; color: white; font-weight: 700; cursor: pointer; }
+.enrollForm button:disabled { cursor: not-allowed; opacity: .55; }
+.gradeTableWrap { overflow-x: auto; border: 1px solid #e5eaf2; border-radius: 8px; }
+.gradeTable { width: 100%; border-collapse: collapse; text-align: left; }
+.gradeTable th, .gradeTable td { padding: .7rem .9rem; border-bottom: 1px solid #edf0f5; }
+.gradeTable thead th { background: #f8f9fc; color: #475467; }
+.gradeTable tbody tr:last-child th, .gradeTable tbody tr:last-child td { border-bottom: 0; }
+.success { padding: .75rem 1rem; border-radius: 6px; background: #ecfdf3; color: #027a48; }
+.note { margin-bottom: 0; color: #667085; font-size: .9rem; }
+.error, .empty { padding: .8rem 1rem; border-radius: 6px; background: #fef3f2; color: #b42318; }
+@media (max-width: 600px) { .header { align-items: stretch; flex-direction: column; } .teacherControls { align-items: stretch; flex-direction: column; } }

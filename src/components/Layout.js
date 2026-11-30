@@ -1,8 +1,13 @@
 import React from 'react';
 
 const links = [
-  ['dashboard', 'Dashboard'],
+  ['adminDashboard', 'Admin Dashboard'],
+  ['studentDashboard', 'Student Dashboard'],
+  ['teacherDashboard', 'Teacher Dashboard'],
+  ['results', 'Enter Results'],
   ['students', 'Students'],
+  ['teachers', 'Teachers'],
+  ['attendance', 'Attendance'],
   ['analytics', 'Analytics'],
 ];
 

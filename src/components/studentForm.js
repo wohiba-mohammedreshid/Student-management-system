@@ -1,5 +1,6 @@
 // src/components/StudentForm.js
 import React, { useState, useEffect } from 'react';
+import { sectionCatalog } from '../api/sectionCatalog';
 import styles from './StudentForm.module.css';
 
 const createFormData = (student) => {
@@ -12,6 +13,7 @@ const createFormData = (student) => {
       ? data.enrollmentDate.split('T')[0]
       : new Date().toISOString().split('T')[0],
     status: data.status || 'Active',
+    section: data.section || '',
     courses: Array.isArray(data.courses) ? [...data.courses] : [],
   };
 };
@@ -105,6 +107,20 @@ const StudentForm = ({
           onChange={handleChange}
           required
         />
+      </div>
+
+      <div className={styles.formGroup}>
+        <label htmlFor="section">Section</label>
+        <select
+          id="section"
+          name="section"
+          value={formData.section}
+          onChange={handleChange}
+          required
+        >
+          <option value="">Select a section</option>
+          {sectionCatalog.map((section) => <option key={section} value={section}>{section}</option>)}
+        </select>
       </div>
 
       <div className={styles.formGroup}>
