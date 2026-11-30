@@ -1,0 +1,39 @@
+.app-shell {
+  min-height: 100vh;
+  background: #f4f7fb;
+  color: #172033;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  background: #fff;
+  border-bottom: 1px solid #e5eaf2;
+}
+
+.app-brand { margin: 0; font-size: 1.15rem; }
+.app-nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.app-nav button { border: 0; border-radius: 6px; padding: .6rem .85rem; background: transparent; color: #344054; cursor: pointer; }
+.app-nav button[aria-current="page"] { background: #e8efff; color: #214fc4; font-weight: 700; }
+.app-main { width: min(1120px, calc(100% - 2rem)); margin: 2rem auto; }
+.app-button { border: 0; border-radius: 6px; padding: .7rem 1rem; font-weight: 700; cursor: pointer; }
+.app-button-primary { background: #2855c5; color: #fff; }
+.search-field input { width: min(360px, 100%); min-height: 40px; padding: .5rem .7rem; border: 1px solid #cfd6e2; border-radius: 6px; background: #fff; }
+.pagination { display: flex; align-items: center; gap: .6rem; }
+.pagination button { min-height: 36px; padding: .35rem .65rem; border: 1px solid #cfd6e2; border-radius: 6px; background: #fff; cursor: pointer; }
+.pagination button:disabled { cursor: not-allowed; opacity: .5; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 1rem; background: rgb(16 24 40 / 55%); }
+.modal-panel { position: relative; width: min(560px, 100%); max-height: min(90vh, 820px); overflow: auto; padding: 1.5rem; border-radius: 12px; background: #fff; box-shadow: 0 20px 60px rgb(16 24 40 / 25%); }
+.modal-close { position: absolute; top: .65rem; right: .75rem; border: 0; background: transparent; font-size: 1.5rem; cursor: pointer; }
+.loading-state { display: flex; align-items: center; gap: .65rem; padding: 1.5rem; color: #475467; }
+.spinner { width: 18px; height: 18px; border: 2px solid #cfd6e2; border-top-color: #2855c5; border-radius: 50%; animation: spin .8s linear infinite; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 600px) {
+  .app-header { align-items: flex-start; flex-direction: column; }
+  .app-main { margin-top: 1.25rem; }
+}
