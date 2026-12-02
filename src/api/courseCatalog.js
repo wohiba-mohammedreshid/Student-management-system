@@ -1,9 +1,1 @@
-export const courseCatalog = [
-  'Mathematics',
-  'Science',
-  'English',
-  'History',
-  'Art',
-  'Geography',
-  'Computer Studies',
-];
+export { courseCatalog } from '../data/mockData';

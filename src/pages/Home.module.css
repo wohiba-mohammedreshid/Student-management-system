@@ -1,0 +1,86 @@
+.home { min-height: 100vh; overflow: hidden; background: #f7f9fd; color: #172554; }
+.topbar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(1240px, calc(100% - 3rem)); margin: 0 auto; padding: 1.2rem 0; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: #172554; font-size: .95rem; font-weight: 800; text-decoration: none; letter-spacing: -.02em; }
+.brandMark { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 12px; background: linear-gradient(145deg, #2563EB, #7C3AED); color: white; box-shadow: 0 6px 14px rgba(49,88,213,.2); }
+.topNav { display: flex; align-items: center; gap: 1.45rem; }
+.topNav a { color: #586783; font-size: .86rem; font-weight: 650; text-decoration: none; }
+.topNav a:hover { color: #2563EB; }
+.topNav button { min-height: 40px; border: 0; border-radius: 9px; padding: .55rem 1rem; background: #172554; color: white; font-weight: 700; cursor: pointer; transition: background .16s ease, transform .16s ease; }
+.topNav button:hover { transform: translateY(-1px); background: #2563EB; }
+.hero { position: relative; display: grid; grid-template-columns: 1.03fr .97fr; align-items: center; gap: clamp(2rem, 5vw, 5rem); width: min(1240px, calc(100% - 3rem)); margin: 0 auto; padding: clamp(3.5rem, 8vw, 7rem) 0 clamp(4rem, 7vw, 6rem); }
+.hero::before { position: absolute; top: 0; left: 48%; z-index: 0; width: 1px; height: 100%; background: linear-gradient(transparent, #e3e9f3 20%, #e3e9f3 75%, transparent); content: ''; }
+.heroCopy, .heroVisual { position: relative; z-index: 1; }
+.kicker { display: inline-flex; align-items: center; gap: .5rem; color: #2563EB; font-size: .72rem; font-weight: 850; letter-spacing: .11em; text-transform: uppercase; }
+.kicker > span { width: 7px; height: 7px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 0 4px rgba(20,184,166,.12); }
+.hero h1 { max-width: 660px; margin: 1.1rem 0 1rem; color: #172554; font-size: clamp(2.7rem, 5.4vw, 4.7rem); line-height: 1.02; letter-spacing: -.065em; }
+.hero h1 em, .sectionHeading h2 em, .rolesHeading h2 em { color: #2563EB; font-style: normal; }
+.heroCopy > p { max-width: 550px; margin: 0; color: #64748b; font-size: 1.05rem; line-height: 1.8; }
+.heroActions { display: flex; align-items: center; flex-wrap: wrap; gap: 1.2rem; margin-top: 1.7rem; }
+.heroActions button, .cta button { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 49px; border: 0; border-radius: 10px; padding: .75rem 1.15rem; background: #2563EB; color: white; font-weight: 750; cursor: pointer; box-shadow: 0 8px 18px rgba(49,88,213,.2); transition: transform .18s ease, background .18s ease; }
+.heroActions button:hover, .cta button:hover { transform: translateY(-2px); background: #1D4ED8; }
+.heroActions button span, .cta button span { font-size: 1.15rem; }
+.heroActions a { color: #52617d; font-size: .88rem; font-weight: 700; text-decoration: none; }
+.heroActions a:hover { color: #2563EB; }
+.heroNote { display: flex; align-items: center; gap: .65rem; margin-top: 2rem; color: #71809a; font-size: .78rem; }
+.avatarStack { display: flex; padding-left: .2rem; }
+.avatarStack i { display: grid; place-items: center; width: 27px; height: 27px; margin-left: -.2rem; border: 2px solid #f7f9fd; border-radius: 50%; background: #dfe8ff; color: #2563EB; font-size: .62rem; font-style: normal; font-weight: 800; }
+.avatarStack i:nth-child(2) { background: #d9f5ed; color: #0f8b77; }
+.avatarStack i:nth-child(3) { background: #fce9d3; color: #a85c0b; }
+.heroVisual { display: grid; min-height: 380px; place-items: center; }
+.visualGlow { position: absolute; width: min(80%, 400px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(104,135,235,.18), rgba(20,184,166,.07) 52%, transparent 72%); filter: blur(4px); }
+.previewCard { position: relative; width: min(100%, 430px); padding: 1.35rem; border: 1px solid rgba(255,255,255,.85); border-radius: 20px; background: rgba(255,255,255,.9); box-shadow: 0 28px 70px rgba(37,57,110,.16); transform: rotate(1.3deg); backdrop-filter: blur(10px); }
+.previewTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: .25rem .2rem 1rem; }
+.previewTop > div { display: grid; gap: .3rem; }
+.previewEyebrow { color: #8190a8; font-size: .65rem; font-weight: 850; letter-spacing: .12em; }
+.previewTop strong { color: #172554; font-size: 1.05rem; letter-spacing: -.025em; }
+.previewIcon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #edf3ff; color: #2563EB; }
+.previewRows { display: grid; gap: .55rem; }
+.previewRow { display: flex; align-items: center; gap: .75rem; padding: .85rem; border: 1px solid #edf1f7; border-radius: 12px; background: white; }
+.rowIcon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 11px; font-weight: 800; }
+.rowIcon.blue { background: #edf2ff; color: #2563EB; }
+.rowIcon.mint { background: #e7f8f2; color: #12957e; }
+.rowIcon.gold { background: #fff4df; color: #b7791f; }
+.previewRow > span:nth-child(2) { display: grid; flex: 1; gap: .1rem; }
+.previewRow strong { color: #344563; font-size: .82rem; }
+.previewRow small { color: #8995a9; font-size: .7rem; }
+.previewRow b { color: #a1aec1; font-size: 1.15rem; }
+.previewFooter { display: flex; align-items: center; gap: .5rem; margin: 1rem .25rem 0; color: #8290a5; font-size: .7rem; }
+.liveDot { width: 7px; height: 7px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 0 4px rgba(20,184,166,.1); }
+.floatBadge { position: absolute; right: -1rem; bottom: 1.4rem; display: flex; align-items: center; gap: .65rem; padding: .7rem .9rem; border: 1px solid #edf1f7; border-radius: 13px; background: white; box-shadow: 0 12px 30px rgba(37,57,110,.12); }
+.floatBadge > span { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 10px; background: #eaf0ff; color: #2563EB; font-size: .83rem; font-weight: 850; }
+.floatBadge div { display: grid; gap: .08rem; }
+.floatBadge strong { color: #344563; font-size: .75rem; }
+.floatBadge small { color: #8794a9; font-size: .66rem; }
+.overview { padding: clamp(4rem, 8vw, 6.5rem) max(1.5rem, calc((100% - 1240px) / 2)); background: #fff; }
+.sectionHeading { display: grid; justify-items: center; max-width: 650px; margin: 0 auto 2.4rem; text-align: center; }
+.sectionHeading h2, .rolesHeading h2 { margin: .75rem 0; color: #172554; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -.055em; }
+.sectionHeading p, .rolesHeading > p { max-width: 520px; margin: 0; color: #64748b; line-height: 1.7; }
+.featureGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: min(1240px, 100%); margin: 0 auto; }
+.featureCard { position: relative; min-height: 210px; padding: 1.35rem; border: 1px solid #e5eaf3; border-radius: 15px; background: linear-gradient(145deg, #fff, #fafcff); transition: transform .18s ease, box-shadow .18s ease; }
+.featureCard:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(23,37,84,.08); }
+.featureNumber { color: #2563EB; font-size: .75rem; font-weight: 850; letter-spacing: .1em; }
+.featureCard h3 { margin: 1rem 0 .45rem; color: #172554; font-size: 1.05rem; }
+.featureCard p { max-width: 300px; margin: 0; color: #71809a; font-size: .88rem; line-height: 1.65; }
+.featureArrow { position: absolute; right: 1.25rem; bottom: 1.2rem; color: #9eadd0; font-size: 1.2rem; }
+.roles { width: min(1240px, calc(100% - 3rem)); margin: 0 auto; padding: clamp(4rem, 8vw, 6.5rem) 0; }
+.rolesHeading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2rem; }
+.rolesHeading h2 { margin-bottom: 0; }
+.rolesHeading > p { max-width: 400px; }
+.roleGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.roleCard { padding: 1.3rem; border: 1px solid #e4eaf4; border-radius: 15px; background: white; box-shadow: 0 6px 22px rgba(23,37,84,.04); }
+.roleGlyph { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #eaf0ff; color: #2563EB; font-weight: 850; }
+.roleCard:nth-child(2) .roleGlyph { background: #e7f8f2; color: #118a76; }
+.roleCard:nth-child(3) .roleGlyph { background: #fff4df; color: #a96514; }
+.roleCard h3 { margin: 1rem 0 .4rem; color: #172554; font-size: 1rem; }
+.roleCard p { min-height: 3.4rem; margin: 0; color: #71809a; font-size: .85rem; line-height: 1.65; }
+.roleCard button { display: inline-flex; align-items: center; gap: .55rem; margin-top: 1rem; padding: .45rem 0; border: 0; background: transparent; color: #2563EB; font-size: .82rem; font-weight: 800; cursor: pointer; }
+.cta { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; width: min(1240px, calc(100% - 3rem)); margin: 0 auto 4rem; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 20px; background: linear-gradient(110deg, #172554, #294484); color: white; box-shadow: 0 18px 40px rgba(23,37,84,.18); }
+.cta .kicker { color: #a9c2ff; }
+.cta h2 { margin: .4rem 0; color: white; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.04em; }
+.cta p { margin: 0; color: #c5d0e7; font-size: .9rem; }
+.cta button { flex: 0 0 auto; background: white; color: #172554; box-shadow: none; }
+.cta button:hover { background: #eaf0ff; color: #2563EB; }
+.footer { display: flex; justify-content: space-between; gap: 1rem; padding: 1.2rem max(1.5rem, calc((100% - 1240px) / 2)); border-top: 1px solid #e4eaf4; color: #8995a9; font-size: .75rem; }
+.footer span:first-child { color: #52617d; font-weight: 750; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 3.5rem; } .hero::before { display: none; } .heroVisual { min-height: 350px; } .featureGrid, .roleGrid { grid-template-columns: 1fr 1fr; } .rolesHeading { align-items: flex-start; flex-direction: column; gap: .8rem; } }
+@media (max-width: 600px) { .topbar, .hero, .roles, .cta { width: calc(100% - 2rem); } .topNav { gap: .8rem; } .topNav a { display: none; } .hero { padding: 2.6rem 0 3rem; } .hero h1 { font-size: clamp(2.45rem, 13vw, 3.7rem); } .heroVisual { min-height: 310px; } .previewCard { padding: 1rem; } .floatBadge { right: -.35rem; bottom: .2rem; } .overview { padding-right: 1rem; padding-left: 1rem; } .featureGrid, .roleGrid { grid-template-columns: 1fr; } .featureCard { min-height: 175px; } .roles { padding-top: 3.5rem; } .cta { align-items: flex-start; flex-direction: column; margin-bottom: 2rem; } .footer { align-items: flex-start; flex-direction: column; padding-right: 1rem; padding-left: 1rem; } }

@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { getStudents } from '../api/studentApi';
 import { getAttendance } from '../api/attendanceApi';
 import { getTeachers } from '../api/teacherApi';
+import { getClasses } from '../api/classApi';
 import { getLocalDate } from '../utils/dateUtils';
 
 export function useSchoolOverview() {
   const [students, setStudents] = useState([]);
   const [teachers, setTeachers] = useState([]);
+  const [classes, setClasses] = useState([]);
   const [attendance, setAttendance] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -15,12 +17,13 @@ export function useSchoolOverview() {
   useEffect(() => {
     let isCurrent = true;
     setLoading(true);
-    Promise.all([getStudents(1, 10000), getAttendance(date), getTeachers()])
-      .then(([result, dayAttendance, teacherRecords]) => {
+    Promise.all([getStudents(1, 10000), getAttendance(date), getTeachers(), getClasses()])
+      .then(([result, dayAttendance, teacherRecords, classRecords]) => {
         if (!isCurrent) return;
         setStudents(result.data);
         setAttendance(dayAttendance);
         setTeachers(teacherRecords);
+        setClasses(classRecords);
         setError('');
       })
       .catch((loadError) => {
@@ -33,5 +36,5 @@ export function useSchoolOverview() {
     return () => { isCurrent = false; };
   }, [date]);
 
-  return { students, teachers, attendance, date, loading, error };
+  return { students, teachers, classes, attendance, date, loading, error };
 }

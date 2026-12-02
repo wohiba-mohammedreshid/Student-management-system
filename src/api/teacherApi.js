@@ -1,19 +1,14 @@
-import { sectionCatalog } from './sectionCatalog';
+import { mockTeachers } from '../data/mockData';
+import { getSectionNames } from './sectionCatalog';
 
 const STORAGE_KEY = 'student-management-system.teachers.v1';
 
-const starterTeachers = [
-  { id: 'demo-teacher-001', name: 'Teacher 1', email: 'teacher1@example.com', phone: '000-100-0001', subjects: ['Mathematics', 'Science'], sections: ['Section A', 'Section B'], status: 'Active' },
-  { id: 'demo-teacher-002', name: 'Teacher 2', email: 'teacher2@example.com', phone: '000-100-0002', subjects: ['English', 'History'], sections: ['Section B', 'Section C'], status: 'Active' },
-  { id: 'demo-teacher-003', name: 'Teacher 3', email: 'teacher3@example.com', phone: '000-100-0003', subjects: ['Art', 'Geography'], sections: ['Section C'], status: 'Inactive' },
-];
-
 function readTeachers() {
-  if (typeof window === 'undefined' || !window.localStorage) return starterTeachers.map((teacher) => ({ ...teacher, subjects: [...teacher.subjects], sections: [...teacher.sections] }));
+  if (typeof window === 'undefined' || !window.localStorage) return mockTeachers.map((teacher) => ({ ...teacher, subjects: [...teacher.subjects], sections: [...teacher.sections] }));
 
   const savedTeachers = window.localStorage.getItem(STORAGE_KEY);
   if (savedTeachers === null) {
-    const initialTeachers = starterTeachers.map((teacher) => ({ ...teacher, subjects: [...teacher.subjects], sections: [...teacher.sections] }));
+    const initialTeachers = mockTeachers.map((teacher) => ({ ...teacher, subjects: [...teacher.subjects], sections: [...teacher.sections] }));
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initialTeachers));
     return initialTeachers;
   }
@@ -21,7 +16,7 @@ function readTeachers() {
   try {
     const teachers = JSON.parse(savedTeachers);
     if (Array.isArray(teachers)) return teachers.map((teacher) => {
-      const starter = starterTeachers.find((sample) => sample.id === teacher.id);
+      const starter = mockTeachers.find((sample) => sample.id === teacher.id);
       return {
         ...teacher,
         subjects: Array.isArray(teacher.subjects) ? [...teacher.subjects] : [],
@@ -32,7 +27,7 @@ function readTeachers() {
     // Replace invalid demo storage with the starter roster.
   }
 
-  const initialTeachers = starterTeachers.map((teacher) => ({ ...teacher, subjects: [...teacher.subjects], sections: [...teacher.sections] }));
+  const initialTeachers = mockTeachers.map((teacher) => ({ ...teacher, subjects: [...teacher.subjects], sections: [...teacher.sections] }));
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initialTeachers));
   return initialTeachers;
 }
@@ -47,7 +42,7 @@ export async function getTeachers() {
 }
 
 export async function createTeacher(teacherData) {
-  if (!teacherData.sections?.length || teacherData.sections.some((section) => !sectionCatalog.includes(section))) {
+  if (!teacherData.sections?.length || teacherData.sections.some((section) => !getSectionNames().includes(section))) {
     throw new Error('Assign the teacher to at least one valid section.');
   }
   const teachers = readTeachers();
@@ -60,7 +55,7 @@ export async function createTeacher(teacherData) {
 }
 
 export async function updateTeacher(id, teacherData) {
-  if (!teacherData.sections?.length || teacherData.sections.some((section) => !sectionCatalog.includes(section))) {
+  if (!Array.isArray(teacherData.sections) || teacherData.sections.some((section) => !getSectionNames().includes(section))) {
     throw new Error('Assign the teacher to at least one valid section.');
   }
   const teachers = readTeachers();

@@ -19,6 +19,14 @@ export async function getAttendance(date) {
   return { ...(records[date] || {}) };
 }
 
+export async function getAttendanceHistory(fromDate, toDate) {
+  const records = readAttendanceRecords();
+  return Object.entries(records)
+    .filter(([date]) => (!fromDate || date >= fromDate) && (!toDate || date <= toDate))
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([date, statuses]) => ({ date, statuses: { ...statuses } }));
+}
+
 export async function saveAttendance(date, studentStatuses) {
   if (typeof window === 'undefined' || !window.localStorage) {
     throw new Error('Attendance storage is only available in a browser.');

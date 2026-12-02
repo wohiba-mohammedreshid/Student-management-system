@@ -1,0 +1,9 @@
+export { default as AdminDashboard } from './AdminDashboard';
+export { default as Attendance } from './Attendance';
+export { default as Classes } from './Classes';
+export { default as Courses } from './Courses';
+export { default as Examinations } from './Examinations';
+export { default as Reports } from './Reports';
+export { default as Settings } from './Settings';
+export { default as Students } from './Students';
+export { default as Teachers } from './Teachers';

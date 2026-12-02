@@ -1,0 +1,8 @@
+.container { display: grid; gap: 1.2rem; }
+.header, .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.header h1 { margin: 0; }
+.header > div > p { margin: .45rem 0 0; color: #64748b; }
+.toolbar { flex-wrap: wrap; padding: .85rem; border: 1px solid #e4eaf4; border-radius: 13px; background: rgba(255, 255, 255, .84); box-shadow: 0 5px 18px rgba(23, 37, 84, .04); }
+.paginationControls { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+.limitSelect { min-height: 40px; padding: .4rem .65rem; border: 1px solid #dce4f0; border-radius: 8px; background: #fff; color: #40516e; }
+@media (max-width: 650px) { .header, .toolbar { align-items: stretch; flex-direction: column; } .paginationControls { justify-content: space-between; } }

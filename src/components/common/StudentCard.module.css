@@ -1,0 +1,21 @@
+.card { display: flex; min-height: 100%; flex-direction: column; overflow: hidden; border: 1px solid #e4eaf4; border-radius: 15px; background: #fff; box-shadow: 0 5px 18px rgba(23, 37, 84, .045); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.card:hover { transform: translateY(-3px); border-color: #ced9f6; box-shadow: 0 15px 30px rgba(23, 37, 84, .1); }
+.header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1.15rem 1.2rem; background: linear-gradient(110deg, #f6f8ff, #f8fcfc); border-bottom: 1px solid #edf1f7; }
+.name { margin: 0; color: #172554; font-size: 1.08rem; font-weight: 750; letter-spacing: -.025em; }
+.status { padding: .3rem .65rem; border-radius: 999px; font-size: .7rem; font-weight: 800; letter-spacing: .045em; text-transform: uppercase; }
+.status.active { background: #e7f8ef; color: #12804a; }
+.status.inactive { background: #fff5dc; color: #9a6700; }
+.status.graduated { background: #eaf0ff; color: #2563EB; }
+.details { flex: 1; padding: .95rem 1.2rem .6rem; }
+.details p { display: flex; justify-content: space-between; gap: .7rem; margin: .45rem 0; color: #52617d; font-size: .88rem; }
+.details p strong { color: #71809a; font-weight: 600; }
+.courses { margin-top: .9rem; color: #52617d; font-size: .85rem; }
+.courseList { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .45rem; }
+.courseTag { padding: .28rem .55rem; border: 1px solid #e7edf7; border-radius: 999px; background: #f7f9fd; color: #40516e; font-size: .75rem; font-weight: 600; }
+.actions { display: flex; gap: .55rem; padding: .8rem 1.2rem 1.1rem; }
+.button { flex: 1; min-height: 38px; border: 1px solid transparent; border-radius: 8px; font-size: .84rem; font-weight: 700; cursor: pointer; transition: background .16s ease, transform .16s ease; }
+.button:hover { transform: translateY(-1px); }
+.button.edit { background: #eef3ff; color: #2563EB; }
+.button.edit:hover { background: #dfe8ff; }
+.button.delete { background: #fff0ef; color: #c2413a; }
+.button.delete:hover { background: #ffe0de; }

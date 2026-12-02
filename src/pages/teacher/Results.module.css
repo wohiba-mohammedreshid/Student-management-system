@@ -1,0 +1,23 @@
+.page { display: grid; gap: 1.25rem; }
+.page h1, .page h2 { margin: 0; color: #172554; }
+.page header p { margin: .45rem 0 0; color: #64748b; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); align-items: end; gap: 1rem; padding: 1.2rem; border: 1px solid #e4eaf4; border-radius: 14px; background: white; box-shadow: 0 6px 20px rgba(23, 37, 84, .045); }
+.form label { display: grid; gap: .4rem; color: #3e4d68; font-size: .85rem; font-weight: 700; }
+.form input, .form select { min-height: 43px; width: 100%; padding: .55rem .7rem; border: 1px solid #dce4f0; border-radius: 9px; background: #fbfcff; }
+.form button { min-height: 43px; padding: .6rem .9rem; border: 0; border-radius: 9px; background: #2563EB; color: white; font-weight: 750; cursor: pointer; box-shadow: 0 5px 12px rgba(49, 88, 213, .15); }
+.form button:hover:not(:disabled) { background: #1D4ED8; }
+.form button:disabled { cursor: not-allowed; opacity: .55; }
+.gradePreview { display: grid; gap: .2rem; color: #64748b; font-size: .83rem; }
+.assignedSections { display: grid; gap: .3rem; color: #52617d; font-size: .84rem; }
+.gradePreview strong { color: #172554; font-size: 1.45rem; }
+.scale, .results { display: grid; gap: .8rem; padding: 1.2rem; border: 1px solid #e4eaf4; border-radius: 14px; background: white; box-shadow: 0 6px 20px rgba(23, 37, 84, .04); }
+.scale p { margin: 0; color: #52617d; line-height: 1.75; }
+.tableWrap { overflow-x: auto; border: 1px solid #edf1f7; border-radius: 10px; }
+.tableWrap table { width: 100%; border-collapse: collapse; text-align: left; }
+.tableWrap th, .tableWrap td { padding: .75rem .85rem; border-bottom: 1px solid #edf1f7; }
+.tableWrap thead th { background: #f7f9fd; color: #66758f; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+.tableWrap tbody tr:last-child th, .tableWrap tbody tr:last-child td { border-bottom: 0; }
+.error, .success, .empty { margin: 0; padding: .85rem 1rem; border-radius: 9px; }
+.error { background: #fff1f0; color: #b42318; }
+.success { background: #eaf8f1; color: #12804a; }
+.empty { border: 1px dashed #ccd7e8; background: rgba(255,255,255,.7); color: #64748b; }

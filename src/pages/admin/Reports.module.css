@@ -1,0 +1,39 @@
+.page { display: grid; gap: 1.15rem; color: #172554; }
+.header { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.header h1 { margin: .2rem 0 0; font-size: clamp(1.65rem, 3vw, 2rem); letter-spacing: -.045em; }
+.header p { margin: .4rem 0 0; color: #64748b; }
+.eyebrow { color: #2563eb; font-size: .7rem; font-weight: 850; letter-spacing: .13em; }
+.actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.tabs { display: flex; gap: .3rem; border-bottom: 1px solid #e4eaf4; overflow-x: auto; }
+.tabs button { flex: 0 0 auto; padding: .8rem 1rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #64748b; font-size: .83rem; font-weight: 700; cursor: pointer; }
+.tabs button:hover { color: #2563eb; }
+.tabs .activeTab { border-bottom-color: #4f6ff3; color: #1d4ed8; }
+.reportHeading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .3rem 0; }
+.reportHeading > div { display: flex; align-items: center; gap: .75rem; }
+.reportIcon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: #3159d9; background: #edf2ff; }
+.reportHeading h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.02em; }
+.reportHeading p { margin: .25rem 0 0; color: #64748b; font-size: .82rem; }
+.updated { display: flex; align-items: center; gap: .4rem; color: #8490a6; font-size: .76rem; }
+.panel { overflow: hidden; border: 1px solid #e7ebf3; border-radius: 16px; background: #fff; box-shadow: 0 6px 24px rgba(23,37,84,.035); }
+.panelTop { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .8rem; padding: 1.1rem 1.2rem; }
+.panelTop h3 { margin: 0; font-size: .98rem; letter-spacing: -.02em; }
+.panelTop p { margin: .28rem 0 0; color: #8a96aa; font-size: .78rem; }
+.filterLabel { display: grid; gap: .25rem; color: #8a96aa; font-size: .67rem; font-weight: 750; letter-spacing: .04em; }
+.filterLabel select,.dateFilters input { min-width: 150px; height: 36px; padding: 0 .65rem; border: 1px solid #e1e7f0; border-radius: 9px; color: #334155; background: #fff; font: inherit; font-size: .77rem; letter-spacing: 0; }
+.dateFilters { display: flex; flex-wrap: wrap; gap: .55rem; }
+.dateFilters label { display: grid; gap: .25rem; color: #8a96aa; font-size: .68rem; font-weight: 750; }
+.dateFilters input { min-width: 132px; }
+.tableWrap { width: 100%; overflow-x: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+.tableWrap th { padding: .72rem 1.1rem; background: #f8faff; color: #8390a5; font-size: .67rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 800; }
+.tableWrap td { padding: .77rem 1.1rem; border-top: 1px solid #f0f2f6; color: #475569; font-size: .79rem; }
+.tableWrap td strong { display: block; color: #23345c; font-size: .8rem; font-weight: 700; }
+.tableWrap td small { display: block; margin-top: .17rem; color: #97a1b2; font-size: .7rem; }
+.studentStatus { display: inline-flex; padding: .25rem .52rem; border-radius: 999px; background: #eef8f2; color: #168447; font-size: .68rem; font-weight: 750; }
+.present { color: #168447; font-weight: 750; }.absent { color: #dc2626; font-weight: 750; }.late { color: #c17a08; font-weight: 750; }
+.chartWrap { height: 290px; padding: .5rem 1.1rem .8rem; }
+.emptyChart { display: grid; height: 100%; place-items: center; color: #94a3b8; font-size: .83rem; text-align: center; }
+.gradeBadge { display: inline-grid; min-width: 34px; place-items: center; padding: .25rem .45rem; border-radius: 7px; background: #eef2ff; color: #3159d9; font-weight: 800; }
+.empty { padding: 1.5rem !important; text-align: center; color: #94a3b8 !important; }
+@media (max-width: 700px) { .header { align-items: flex-start; }.actions { width: 100%; }.actions > * { flex: 1; justify-content: center; }.panelTop { align-items: flex-start; }.reportHeading { align-items: flex-start; }.updated { width: 100%; } }
+@media print { .header .actions, .tabs, .filterLabel, .dateFilters, :global(.app-sidebar), :global(.app-header) { display: none !important; }.page { gap: .5rem; }.panel { box-shadow: none; break-inside: avoid; }.tableWrap { overflow: visible; }.tableWrap table { white-space: normal; }.tableWrap th,.tableWrap td { padding: .35rem .45rem; font-size: 9pt; } }

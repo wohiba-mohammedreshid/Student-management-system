@@ -35,12 +35,25 @@ function readResults() {
   }
 }
 
-export async function getGrades(studentId) {
+export async function getGrades(studentId, examId = null) {
   const results = readResults();
-  return Array.isArray(results[studentId]) ? results[studentId].map((result) => ({ ...result })) : [];
+  const studentGrades = Array.isArray(results[studentId]) ? results[studentId].map((result) => ({ ...result })) : [];
+  return examId ? studentGrades.filter((result) => result.examId === examId) : studentGrades;
 }
 
-export async function saveGrade(teacherId, studentId, course, score) {
+export async function getAllGradeRows() {
+  const [{ data: students }, results] = await Promise.all([getStudents(1, 10000), Promise.resolve(readResults())]);
+  return students.flatMap((student) => (results[student.id] || []).map((grade) => ({
+    ...grade,
+    studentId: student.id,
+    studentName: student.name,
+    email: student.email,
+    section: student.section,
+    studentStatus: student.status,
+  })));
+}
+
+export async function saveGrade(teacherId, studentId, course, score, exam = null) {
   if (score === '' || score === null || score === undefined) {
     throw new Error('Enter a score from 0 to 100.');
   }
@@ -64,16 +77,22 @@ export async function saveGrade(teacherId, studentId, course, score) {
   if (!(student.courses || []).includes(course)) {
     throw new Error('A result can only be entered for a course the student is enrolled in.');
   }
+  if (exam?.status === 'Completed') throw new Error('Marks cannot be changed after this examination is completed.');
+  if (exam && !(exam.courses || []).some((examCourse) => examCourse.name === course)) {
+    throw new Error('This subject is not included in the selected examination.');
+  }
 
   const results = readResults();
   const result = {
     course,
+    examId: exam?.id || null,
+    examName: exam?.name || 'General result',
     score: numericScore,
     grade: getLetterGrade(numericScore),
     updatedAt: new Date().toISOString(),
   };
   const studentResults = Array.isArray(results[studentId]) ? results[studentId] : [];
-  results[studentId] = [...studentResults.filter((entry) => entry.course !== course), result];
+  results[studentId] = [...studentResults.filter((entry) => !(entry.course === course && (entry.examId || null) === (exam?.id || null))), result];
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(results));
   return { ...result };
 }
