@@ -6,11 +6,10 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "db:schema": "node src/apply-schema.js",
-    "db:seed": "node src/seed.js"
+    "firestore:seed": "node src/seed.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
@@ -19,6 +18,6 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
-    "pg": "^8.13.1"
+    "firebase-admin": "^14.5.1"
   }
 }

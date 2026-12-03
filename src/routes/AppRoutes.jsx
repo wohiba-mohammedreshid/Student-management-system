@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import toast, { Toaster } from 'react-hot-toast';
-import { clearDemoSession, loadDemoSession, saveDemoSession, signInDemoAccount } from '../api/authApi';
+import { getCurrentUser, signInDemoAccount, signOut } from '../api/authApi';
 import Login from '../pages/auth/Login';
 import Home from '../pages/Home';
 import Students from '../pages/admin/Students';
@@ -73,30 +73,38 @@ function Portal({ user, onSignOut, onUpdateUser }) {
 }
 
 function AppRoutesContent() {
-  const [user, setUser] = useState(loadDemoSession);
+  const [user, setUser] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let current = true;
+    getCurrentUser()
+      .then((signedInUser) => { if (current) setUser(signedInUser); })
+      .catch(() => { if (current) setUser(null); })
+      .finally(() => { if (current) setSessionLoading(false); });
+    return () => { current = false; };
+  }, []);
 
   const handleSignIn = async (credentials) => {
     const signedInUser = await signInDemoAccount(credentials);
-    const sessionUser = { ...signedInUser, rememberSession: Boolean(credentials.rememberMe) };
-    saveDemoSession(sessionUser);
-    setUser(sessionUser);
+    setUser(signedInUser);
     navigate('/app/overview');
     toast.success(`Welcome, ${signedInUser.name}`);
   };
 
-  const handleSignOut = () => {
-    clearDemoSession();
+  const handleSignOut = async () => {
+    await signOut();
     setUser(null);
     navigate('/');
     toast.success('You have signed out.');
   };
 
   const handleUpdateUser = (updates) => {
-    const updatedUser = { ...user, ...updates };
-    saveDemoSession(updatedUser);
-    setUser(updatedUser);
+    setUser((current) => ({ ...current, ...updates }));
   };
+
+  if (sessionLoading) return <main className="loading-state" role="status">Checking your session…</main>;
 
   return (
     <>

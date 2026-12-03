@@ -1,43 +1,60 @@
 import 'dotenv/config';
+import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { pool } from './db.js';
+import { getDb } from './db.js';
+import { mockClasses, mockStudents, mockTeachers, courseCatalog } from '../../src/data/mockData.js';
 
 const schoolName = String(process.env.SEED_SCHOOL_NAME || '').trim();
 const schoolSlug = String(process.env.SEED_SCHOOL_SLUG || '').trim().toLowerCase();
 const adminName = String(process.env.SEED_ADMIN_NAME || '').trim();
 const adminEmail = String(process.env.SEED_ADMIN_EMAIL || '').trim().toLowerCase();
 const adminPassword = String(process.env.SEED_ADMIN_PASSWORD || '');
+const seedDemoData = process.env.SEED_DEMO_DATA === 'true';
+const keyForEmail = (email) => createHash('sha256').update(email).digest('hex');
 
 if (!schoolName || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(schoolSlug) || !adminName || !adminEmail.includes('@') || adminPassword.length < 12) {
   console.error('Set SEED_SCHOOL_NAME, SEED_SCHOOL_SLUG, SEED_ADMIN_NAME, SEED_ADMIN_EMAIL, and a SEED_ADMIN_PASSWORD of at least 12 characters.');
   process.exitCode = 1;
 } else {
-  const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-    const schoolResult = await client.query(
-      `INSERT INTO schools (id, slug, name) VALUES (gen_random_uuid(), $1, $2)
-       ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name RETURNING id`,
-      [schoolSlug, schoolName],
-    );
-    const schoolId = schoolResult.rows[0].id;
-    const exists = await client.query('SELECT 1 FROM users WHERE school_id = $1 AND lower(email) = $2', [schoolId, adminEmail]);
-    if (exists.rowCount) throw new Error('An account with this email already exists for that school.');
-    const passwordHash = await bcrypt.hash(adminPassword, 12);
-    await client.query(
-      `INSERT INTO users (id, school_id, email, password_hash, role, full_name)
-       VALUES (gen_random_uuid(), $1, $2, $3, 'admin', $4)`,
-      [schoolId, adminEmail, passwordHash, adminName],
-    );
-    await client.query('COMMIT');
-    console.log(`Administrator account created for school “${schoolSlug}”.`);
+    const db = getDb();
+    const schoolRef = db.collection('schools').doc(schoolSlug);
+    await schoolRef.set({ slug: schoolSlug, name: schoolName, createdAt: new Date(), updatedAt: new Date() }, { merge: true });
+    const users = schoolRef.collection('users');
+    const adminRef = users.doc(keyForEmail(adminEmail));
+    const adminPasswordHash = await bcrypt.hash(adminPassword, 12);
+    await adminRef.set({ email: adminEmail, passwordHash: adminPasswordHash, role: 'admin', name: adminName, isActive: true, updatedAt: new Date() }, { merge: true });
+
+    if (seedDemoData) {
+      const courses = courseCatalog.map((name) => ({ id: `course-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, code: '', description: '' }));
+      const batch = db.batch();
+      for (const course of courses) batch.set(schoolRef.collection('courses').doc(course.id), { ...course, classIds: mockClasses.filter((schoolClass) => schoolClass.courseIds.includes(course.id)).map((schoolClass) => schoolClass.id) }, { merge: true });
+      for (const schoolClass of mockClasses) batch.set(schoolRef.collection('classes').doc(schoolClass.id), { ...schoolClass, teacherIds: mockTeachers.filter((teacher) => teacher.sections.includes(schoolClass.name)).map((teacher) => teacher.id), studentIds: mockStudents.filter((student) => student.section === schoolClass.name).map((student) => student.id) }, { merge: true });
+
+      const demoTeacher = mockTeachers.find((teacher) => teacher.status === 'Active');
+      for (const teacher of mockTeachers) {
+        const userId = keyForEmail(teacher.email.toLowerCase());
+        batch.set(schoolRef.collection('teachers').doc(teacher.id), { ...teacher, userId }, { merge: true });
+        if (teacher.id === demoTeacher?.id) {
+          batch.set(users.doc(userId), { email: teacher.email.toLowerCase(), passwordHash: await bcrypt.hash('teacher123', 12), role: 'teacher', name: teacher.name, teacherProfileId: teacher.id, isActive: true }, { merge: true });
+        }
+      }
+
+      const demoStudent = mockStudents.find((student) => student.status === 'Active');
+      for (const student of mockStudents) {
+        batch.set(schoolRef.collection('students').doc(student.id), { ...student, courses: [...student.courses] }, { merge: true });
+      }
+      if (demoStudent) {
+        const userId = keyForEmail(demoStudent.email.toLowerCase());
+        batch.set(users.doc(userId), { email: demoStudent.email.toLowerCase(), passwordHash: await bcrypt.hash('student123', 12), role: 'student', name: demoStudent.name, studentProfileId: demoStudent.id, isActive: true }, { merge: true });
+      }
+      batch.set(users.doc(keyForEmail('admin@school.demo')), { email: 'admin@school.demo', passwordHash: await bcrypt.hash('admin123', 12), role: 'admin', name: 'School Administrator', isActive: true }, { merge: true });
+      await batch.commit();
+    }
+
+    console.log(`Firestore is ready for school “${schoolSlug}”.${seedDemoData ? ' Demo records were seeded.' : ''}`);
   } catch (error) {
-    await client.query('ROLLBACK');
-    console.error('Could not create the initial administrator:', error.message);
+    console.error('Could not seed Firestore:', error.message);
     process.exitCode = 1;
-  } finally {
-    client.release();
   }
 }
-
-await pool.end();

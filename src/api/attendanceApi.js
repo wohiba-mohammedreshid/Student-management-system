@@ -1,41 +1,20 @@
-const STORAGE_KEY = 'student-management-system.attendance.v1';
-
-function readAttendanceRecords() {
-  if (typeof window === 'undefined' || !window.localStorage) return {};
-
-  const savedRecords = window.localStorage.getItem(STORAGE_KEY);
-  if (!savedRecords) return {};
-
-  try {
-    const records = JSON.parse(savedRecords);
-    return records && typeof records === 'object' && !Array.isArray(records) ? records : {};
-  } catch {
-    return {};
-  }
-}
+import { apiRequest } from './httpApi';
 
 export async function getAttendance(date) {
-  const records = readAttendanceRecords();
-  return { ...(records[date] || {}) };
+  const { data } = await apiRequest(`/attendance?date=${encodeURIComponent(date)}`);
+  return data;
 }
 
 export async function getAttendanceHistory(fromDate, toDate) {
-  const records = readAttendanceRecords();
-  return Object.entries(records)
-    .filter(([date]) => (!fromDate || date >= fromDate) && (!toDate || date <= toDate))
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([date, statuses]) => ({ date, statuses: { ...statuses } }));
+  const query = new URLSearchParams({ from: fromDate || '', to: toDate || '' });
+  const { data } = await apiRequest(`/attendance/history?${query.toString()}`);
+  return data;
 }
 
 export async function saveAttendance(date, studentStatuses) {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    throw new Error('Attendance storage is only available in a browser.');
-  }
-
-  const records = readAttendanceRecords();
-  records[date] = Object.fromEntries(
-    Object.entries(studentStatuses).filter(([, status]) => status)
-  );
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-  return { ...records[date] };
+  const { data } = await apiRequest(`/attendance?date=${encodeURIComponent(date)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ date, statuses: studentStatuses }),
+  });
+  return data;
 }

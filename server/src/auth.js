@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { pool } from './db.js';
+import { getDb } from './db.js';
 
 const cookieName = process.env.COOKIE_NAME || 'sms_session';
 const sessionHours = Math.min(Math.max(Number(process.env.SESSION_TTL_HOURS || 12), 1), 24 * 30);
@@ -12,36 +12,52 @@ const cookieOptions = {
 
 const hashToken = (token) => createHash('sha256').update(token).digest('hex');
 
-export async function createSession(userId) {
+export async function createSession(userId, schoolId) {
   const token = randomBytes(32).toString('base64url');
-  const tokenHash = hashToken(token);
   const expiresAt = new Date(Date.now() + sessionHours * 60 * 60 * 1000);
-  await pool.query(
-    'INSERT INTO user_sessions (id, user_id, school_id, token_hash, expires_at) SELECT gen_random_uuid(), id, school_id, $2, $3 FROM users WHERE id = $1',
-    [userId, tokenHash, expiresAt],
-  );
+  await getDb().collection('sessions').doc(hashToken(token)).set({ userId, schoolId, expiresAt, createdAt: new Date() });
   return { token, expiresAt };
 }
 
 export async function findSession(token) {
   if (!token) return null;
-  const result = await pool.query(
-    `SELECT u.id, u.school_id AS "schoolId", u.email, u.role, u.full_name AS "name",
-            st.id AS "studentProfileId", t.id AS "teacherProfileId",
-            s.slug AS "schoolSlug", s.name AS "schoolName", us.expires_at AS "expiresAt"
-       FROM user_sessions us
-       JOIN users u ON u.id = us.user_id AND u.school_id = us.school_id
-       JOIN schools s ON s.id = u.school_id
-       LEFT JOIN students st ON st.user_id = u.id AND st.school_id = u.school_id
-       LEFT JOIN teachers t ON t.user_id = u.id AND t.school_id = u.school_id
-      WHERE us.token_hash = $1 AND us.expires_at > now() AND u.is_active = true`,
-    [hashToken(token)],
-  );
-  return result.rows[0] || null;
+  const db = getDb();
+  const sessionRef = db.collection('sessions').doc(hashToken(token));
+  const sessionSnapshot = await sessionRef.get();
+  if (!sessionSnapshot.exists) return null;
+
+  const session = sessionSnapshot.data();
+  const expiresAt = session.expiresAt?.toDate?.() || new Date(session.expiresAt);
+  if (!Number.isFinite(expiresAt.getTime()) || expiresAt <= new Date()) {
+    await sessionRef.delete();
+    return null;
+  }
+
+  const userSnapshot = await db.collection('schools').doc(session.schoolId).collection('users').doc(session.userId).get();
+  if (!userSnapshot.exists || userSnapshot.data().isActive === false) {
+    await sessionRef.delete();
+    return null;
+  }
+  const schoolSnapshot = await db.collection('schools').doc(session.schoolId).get();
+  const user = userSnapshot.data();
+  const school = schoolSnapshot.data() || {};
+  return {
+    id: userSnapshot.id,
+    schoolId: session.schoolId,
+    email: user.email,
+    role: user.role,
+    name: user.name,
+    isActive: user.isActive !== false,
+    studentProfileId: user.studentProfileId || null,
+    teacherProfileId: user.teacherProfileId || null,
+    schoolSlug: school.slug || session.schoolId,
+    schoolName: school.name || '',
+    expiresAt,
+  };
 }
 
 export async function revokeSession(token) {
-  if (token) await pool.query('DELETE FROM user_sessions WHERE token_hash = $1', [hashToken(token)]);
+  if (token) await getDb().collection('sessions').doc(hashToken(token)).delete();
 }
 
 export function setSessionCookie(response, token, expiresAt) {

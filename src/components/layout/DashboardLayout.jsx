@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { getInstitutionSettings, getSettingsEventName, getUserSettings } from '../../api/settingsApi';
+import { getInstitutionSettings, getSettingsEventName, getUserSettings, loadSettings } from '../../api/settingsApi';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import { linksByRole } from './navigation';
@@ -15,12 +15,15 @@ function DashboardLayout({ children, role, user, currentPage, onNavigate, onSign
   const [theme, setTheme] = useState(() => resolveTheme(getUserSettings(user.id).theme || 'light'));
   const reduceMotion = useReducedMotion(); const links = linksByRole[role] || [];
   useEffect(() => {
-    const refreshSettings = () => { setInstitution(getInstitutionSettings()); setTheme(resolveTheme(getUserSettings(user.id).theme || 'light')); };
-    const eventName = getSettingsEventName(); window.addEventListener(eventName, refreshSettings);
+    let current = true;
+    const applyCachedSettings = () => { setInstitution(getInstitutionSettings()); setTheme(resolveTheme(getUserSettings(user.id).theme || 'light')); };
+    const refreshSettings = () => { loadSettings(user.id).then(() => { if (current) applyCachedSettings(); }).catch(() => {}); };
+    const eventName = getSettingsEventName(); window.addEventListener(eventName, applyCachedSettings);
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const updateSystemTheme = () => { if (getUserSettings(user.id).theme === 'system') setTheme(resolveTheme('system')); };
+    refreshSettings();
     media.addEventListener('change', updateSystemTheme);
-    return () => { window.removeEventListener(eventName, refreshSettings); media.removeEventListener('change', updateSystemTheme); };
+    return () => { current = false; window.removeEventListener(eventName, applyCachedSettings); media.removeEventListener('change', updateSystemTheme); };
   }, [user.id]);
   const navigate = (page) => { onNavigate(page); setMenuOpen(false); };
 

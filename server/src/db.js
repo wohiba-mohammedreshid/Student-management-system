@@ -1,15 +1,21 @@
-import pg from 'pg';
+import 'dotenv/config';
+import { applicationDefault, getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 
-const { Pool } = pg;
+const projectId = String(process.env.FIREBASE_PROJECT_ID || '').trim();
 
-export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : undefined,
-  max: Number(process.env.DB_POOL_SIZE || 10),
-  idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000,
-});
+function getFirebaseApp() {
+  if (!projectId) throw new Error('Set FIREBASE_PROJECT_ID in server/.env before starting the Firestore backend.');
+  if (getApps().length) return getApp();
+  return initializeApp({ credential: applicationDefault(), projectId });
+}
 
-pool.on('error', (error) => {
-  console.error('Unexpected PostgreSQL pool error:', error.message);
-});
+export function getDb() {
+  return getFirestore(getFirebaseApp());
+}
+
+export async function checkFirestore() {
+  const db = getDb();
+  await db.collection('schools').limit(1).get();
+  return true;
+}

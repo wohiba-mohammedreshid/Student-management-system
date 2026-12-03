@@ -30,7 +30,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Teacher | `teacher1@example.com` | `teacher123` |
 | Student | `student1@example.com` | `student123` |
 
-Active teacher demo accounts use `teacher123`; active student accounts use `student123`.
+These accounts are available after enabling and running the development demo seed described in `server/README.md`. They are sample credentials only.
 
 ## Project structure
 
@@ -41,9 +41,11 @@ Active teacher demo accounts use `teacher123`; active student accounts use `stud
 - `src/routes` — React Router setup and demo role routing.
 - `src/api` and `src/data` — browser storage helpers and sample data.
 
-## Demo limits
+## Backend setup
 
-The current frontend is still a demo: it stores records and sign-in state in this browser and is not yet connected to the backend in `server/`. The backend currently includes PostgreSQL schema, sign-in sessions, and student endpoints; teacher, class, course, attendance, exam, result, report, and settings endpoints plus frontend integration are still to come. Use sample information only.
+The Express backend uses Firebase Admin SDK and Cloud Firestore. To connect it, follow `server/README.md`: configure the project ID and a service-account credential outside the repository, seed the school and administrator, then run the server. Copy the root `.env.example` to `.env` to configure the frontend API URL and school slug.
+
+Authentication and student records use the Firestore backend. Teacher, class, course, attendance, examination, results, reports, and settings data still use this browser's local storage and have not yet been connected to backend routes. Existing local records are not automatically migrated. Use sample information only while that work is in progress.
 
 ```sh
 npm run build

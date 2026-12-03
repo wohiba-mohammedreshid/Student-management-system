@@ -1,39 +1,14 @@
+import { apiRequest } from './httpApi';
 import { getStudents, updateStudent } from './studentApi';
 import { getClasses, updateClass } from './classApi';
-import { courseCatalog } from './courseCatalog';
 
-const STORAGE_KEY = 'student-management-system.courses.v1';
-const GRADE_STORAGE_KEY = 'student-management-system.teacher-results.v2';
-const initialCourseClasses = {
-  Mathematics: ['class-section-a', 'class-section-b', 'class-section-c'],
-  Science: ['class-section-a', 'class-section-b', 'class-section-c'],
-  English: ['class-section-a', 'class-section-b', 'class-section-c'],
-  History: ['class-section-a', 'class-section-b'],
-  Art: ['class-section-a', 'class-section-b'],
-  Geography: ['class-section-b', 'class-section-c'],
-  'Computer Studies': ['class-section-b', 'class-section-c'],
-};
-
-function makeId(name) {
-  return `course-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-}
-
-function readCourses() {
-  if (typeof window === 'undefined' || !window.localStorage) return courseCatalog.map((name) => ({ id: makeId(name), name, code: '', description: '', classIds: initialCourseClasses[name] || [] }));
-  const saved = window.localStorage.getItem(STORAGE_KEY);
-  if (!saved) return courseCatalog.map((name) => ({ id: makeId(name), name, code: '', description: '', classIds: initialCourseClasses[name] || [] }));
-  try {
-    const parsed = JSON.parse(saved);
-    if (Array.isArray(parsed)) return parsed.map((course) => ({ ...course, classIds: Array.isArray(course.classIds) ? [...course.classIds] : [] }));
-  } catch {
-    // Invalid demo records use the starter course catalog.
-  }
-  return courseCatalog.map((name) => ({ id: makeId(name), name, code: '', description: '', classIds: initialCourseClasses[name] || [] }));
-}
-
-function saveCourses(courses) {
-  if (typeof window === 'undefined' || !window.localStorage) throw new Error('Course storage is only available in a browser.');
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(courses));
+async function listCourses() {
+  const { data } = await apiRequest('/records/courses');
+  const classes = await getClasses();
+  return data.map((course) => ({
+    ...course,
+    classIds: classes.filter((schoolClass) => (schoolClass.courseIds || []).includes(course.id)).map((schoolClass) => schoolClass.id),
+  }));
 }
 
 function validateCourse(courseData, courses, classes, excludeId) {
@@ -44,17 +19,14 @@ function validateCourse(courseData, courses, classes, excludeId) {
   if (courseData.classIds.some((id) => !classes.some((schoolClass) => schoolClass.id === id))) throw new Error('Choose valid class assignments.');
 }
 
-async function syncClassAssignments(courseId, previousIds, nextIds) {
-  const selected = new Set(nextIds);
-  const previous = new Set(previousIds);
+async function syncClassAssignments(courseId, selectedIds) {
+  const selected = new Set(selectedIds);
   const classes = await getClasses();
   for (const schoolClass of classes) {
-    const hasCourse = schoolClass.courseIds.includes(courseId);
-    const shouldHaveCourse = selected.has(schoolClass.id);
-    if (hasCourse !== shouldHaveCourse || (previous.has(schoolClass.id) && !selected.has(schoolClass.id))) {
-      const courseIds = shouldHaveCourse
-        ? [...new Set([...schoolClass.courseIds, courseId])]
-        : schoolClass.courseIds.filter((id) => id !== courseId);
+    const courseIds = selected.has(schoolClass.id)
+      ? [...new Set([...(schoolClass.courseIds || []), courseId])]
+      : (schoolClass.courseIds || []).filter((id) => id !== courseId);
+    if (courseIds.length !== (schoolClass.courseIds || []).length || courseIds.some((id) => !(schoolClass.courseIds || []).includes(id)) || (schoolClass.courseIds || []).some((id) => !courseIds.includes(id))) {
       await updateClass(schoolClass.id, { ...schoolClass, courseIds });
     }
   }
@@ -62,69 +34,50 @@ async function syncClassAssignments(courseId, previousIds, nextIds) {
 
 async function renameStudentCourse(previousName, nextName) {
   if (previousName === nextName) return;
-  const { data: students } = await getStudents(1, 10000);
+  const { data: students } = await getStudents(1, 1000);
   for (const student of students) {
     if ((student.courses || []).includes(previousName)) {
       const courses = student.courses.map((course) => course === previousName ? nextName : course);
       await updateStudent(student.id, { ...student, courses: [...new Set(courses)] });
     }
   }
-  try {
-    const results = JSON.parse(window.localStorage.getItem(GRADE_STORAGE_KEY) || '{}');
-    let changed = false;
-    Object.keys(results).forEach((studentId) => {
-      if (!Array.isArray(results[studentId])) return;
-      results[studentId] = results[studentId].map((result) => {
-        if (result.course !== previousName) return result;
-        changed = true;
-        return { ...result, course: nextName };
-      });
-    });
-    if (changed) window.localStorage.setItem(GRADE_STORAGE_KEY, JSON.stringify(results));
-  } catch {
-    // A damaged grade record should not block updating the course itself.
+  const { data: results } = await apiRequest('/records/results');
+  for (const result of results) {
+    if (result.course === previousName) await apiRequest(`/records/results/${encodeURIComponent(result.id)}`, { method: 'PATCH', body: JSON.stringify({ course: nextName }) });
   }
 }
 
 export async function getCourses() {
-  const [courses, classes] = await Promise.all([Promise.resolve(readCourses()), getClasses()]);
-  return courses.map((course) => ({
-    ...course,
-    classIds: classes.filter((schoolClass) => schoolClass.courseIds.includes(course.id)).map((schoolClass) => schoolClass.id),
-  }));
+  return listCourses();
 }
 
 export async function createCourse(courseData) {
-  const [courses, classes] = await Promise.all([getCourses(), getClasses()]);
+  const [courses, classes] = await Promise.all([listCourses(), getClasses()]);
   validateCourse(courseData, courses, classes);
-  const baseId = makeId(courseData.name);
-  const course = {
-    id: courses.some((record) => record.id === baseId) ? `${baseId}-${Date.now()}` : baseId,
+  const body = {
     name: String(courseData.name).trim(),
     code: String(courseData.code || '').trim(),
     description: String(courseData.description || '').trim(),
     classIds: [...new Set(courseData.classIds)],
   };
-  const nextCourses = [...courses, course];
-  saveCourses(nextCourses);
-  await syncClassAssignments(course.id, [], course.classIds);
-  return (await getCourses()).find((record) => record.id === course.id);
+  const { data: course } = await apiRequest('/records/courses', { method: 'POST', body: JSON.stringify(body) });
+  await syncClassAssignments(course.id, body.classIds);
+  return (await listCourses()).find((record) => record.id === course.id);
 }
 
 export async function updateCourse(id, courseData) {
-  const [courses, classes] = await Promise.all([getCourses(), getClasses()]);
+  const [courses, classes] = await Promise.all([listCourses(), getClasses()]);
   const existing = courses.find((course) => course.id === id);
   if (!existing) throw new Error('Course not found.');
   validateCourse(courseData, courses, classes, id);
-  const updatedCourse = {
-    ...existing,
+  const body = {
     name: String(courseData.name).trim(),
     code: String(courseData.code || '').trim(),
     description: String(courseData.description || '').trim(),
     classIds: [...new Set(courseData.classIds)],
   };
-  saveCourses(courses.map((course) => course.id === id ? updatedCourse : course));
-  await renameStudentCourse(existing.name, updatedCourse.name);
-  await syncClassAssignments(id, existing.classIds, updatedCourse.classIds);
-  return (await getCourses()).find((course) => course.id === id);
+  const { data } = await apiRequest(`/records/courses/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) });
+  await renameStudentCourse(existing.name, body.name);
+  await syncClassAssignments(id, body.classIds);
+  return (await listCourses()).find((course) => course.id === id) || data;
 }

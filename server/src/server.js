@@ -4,9 +4,10 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import { rateLimit } from 'express-rate-limit';
-import { pool } from './db.js';
+import { getDb, checkFirestore } from './db.js';
 import { allowRoles, clearSessionCookie, createSession, findSession, getSessionToken, requireSession, revokeSession, sessionUser, setSessionCookie } from './auth.js';
 import studentRoutes from './routes/students.js';
+import recordRoutes from './routes/records.js';
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
@@ -36,35 +37,39 @@ const loginLimiter = rateLimit({
 
 app.get('/health', async (_request, response, next) => {
   try {
-    await pool.query('SELECT 1');
-    response.json({ status: 'ok', database: 'connected' });
+    await checkFirestore();
+    response.json({ status: 'ok', database: 'firestore' });
   } catch (error) {
     next(error);
   }
 });
 
 app.post('/api/v1/auth/login', loginLimiter, async (request, response, next) => {
-  const schoolSlug = String(request.body?.schoolSlug || '').trim().toLowerCase();
+  const schoolSlug = String(request.body?.schoolSlug || process.env.SEED_SCHOOL_SLUG || '').trim().toLowerCase();
   const email = String(request.body?.email || '').trim().toLowerCase();
   const password = String(request.body?.password || '');
+  const requestedRole = String(request.body?.role || '').trim();
   if (!schoolSlug || !email || !password || password.length > 256) {
     return response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Enter your school, email, and password.' } });
   }
 
   try {
-    const result = await pool.query(
-      `SELECT u.id, u.password_hash AS "passwordHash"
-         FROM users u JOIN schools s ON s.id = u.school_id
-        WHERE s.slug = $1 AND lower(u.email) = $2 AND u.is_active = true`,
-      [schoolSlug, email],
-    );
-    const account = result.rows[0];
-    const validPassword = account ? await bcrypt.compare(password, account.passwordHash) : false;
+    const db = getDb();
+    const schools = await db.collection('schools').where('slug', '==', schoolSlug).limit(1).get();
+    const school = schools.docs[0];
+    const accountRows = school
+      ? await school.ref.collection('users').where('email', '==', email).limit(1).get()
+      : { docs: [] };
+    const account = accountRows.docs[0];
+    const user = account?.data();
+    const validPassword = user && user.isActive !== false && (!requestedRole || user.role === requestedRole)
+      ? await bcrypt.compare(password, user.passwordHash)
+      : false;
     if (!validPassword) return response.status(401).json({ error: { code: 'INVALID_CREDENTIALS', message: 'School, email, or password is incorrect.' } });
 
     const priorToken = getSessionToken(request);
     if (priorToken) await revokeSession(priorToken);
-    const created = await createSession(account.id);
+    const created = await createSession(account.id, school.id);
     const session = await findSession(created.token);
     setSessionCookie(response, created.token, created.expiresAt);
     return response.json({ user: sessionUser(session) });
@@ -88,6 +93,7 @@ app.post('/api/v1/auth/logout', requireSession, async (request, response, next) 
 });
 
 app.use('/api/v1/students', studentRoutes);
+app.use('/api/v1', recordRoutes);
 
 app.get('/api/v1/admin/ping', requireSession, allowRoles('admin'), (request, response) => {
   response.json({ schoolId: request.auth.schoolId, message: 'Administrator session verified.' });
@@ -112,10 +118,7 @@ const server = app.listen(port, () => {
 });
 
 async function shutdown() {
-  server.close(async () => {
-    await pool.end();
-    process.exit(0);
-  });
+  server.close(() => process.exit(0));
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
