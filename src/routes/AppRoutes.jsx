@@ -37,7 +37,7 @@ const pagesByPath = {
   '/app/my-classes': 'teacherClasses', '/app/my-students': 'teacherStudents', '/app/examinations': 'examinations', '/app/results': 'results', '/app/analytics': 'analytics', '/app/settings': 'settings',
 };
 
-function Portal({ user, onSignOut, onUpdateUser }) {
+function Portal({ user, onSignOut, onSwitchAccount, onUpdateUser }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const routePage = pagesByPath[pathname];
@@ -69,7 +69,7 @@ function Portal({ user, onSignOut, onUpdateUser }) {
     teacherStudents: <TeacherStudents teacherId={user.id} />,
   }[currentPage];
 
-  return <Layout role={user.role} user={user} currentPage={currentPage} onNavigate={onNavigate} onSignOut={onSignOut}>{page}</Layout>;
+  return <Layout role={user.role} user={user} currentPage={currentPage} onNavigate={onNavigate} onSwitchAccount={onSwitchAccount} onSignOut={onSignOut}>{page}</Layout>;
 }
 
 function AppRoutesContent() {
@@ -100,6 +100,12 @@ function AppRoutesContent() {
     toast.success('You have signed out.');
   };
 
+  const handleSwitchAccount = async () => {
+    await signOut();
+    setUser(null);
+    navigate('/login');
+  };
+
   const handleUpdateUser = (updates) => {
     setUser((current) => ({ ...current, ...updates }));
   };
@@ -111,7 +117,7 @@ function AppRoutesContent() {
       <Routes>
         <Route path="/" element={user ? <Navigate replace to="/app/overview" /> : <Home onSignIn={() => navigate('/login')} />} />
         <Route path="/login" element={user ? <Navigate replace to="/app/overview" /> : <Login onSignIn={handleSignIn} onBack={() => navigate('/')} />} />
-        <Route path="/app/*" element={user ? <Portal user={user} onSignOut={handleSignOut} onUpdateUser={handleUpdateUser} /> : <Navigate replace to="/login" />} />
+        <Route path="/app/*" element={user ? <Portal user={user} onSignOut={handleSignOut} onSwitchAccount={handleSwitchAccount} onUpdateUser={handleUpdateUser} /> : <Navigate replace to="/login" />} />
         <Route path="*" element={<Navigate replace to={user ? '/app/overview' : '/'} />} />
       </Routes>
       <Toaster position="top-right" toastOptions={{ duration: 3500, style: { borderRadius: '12px', background: '#0F172A', color: '#fff', fontSize: '13px' }, success: { iconTheme: { primary: '#2563EB', secondary: '#fff' } } }} />

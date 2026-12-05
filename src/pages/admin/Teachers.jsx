@@ -12,12 +12,13 @@ import DataTable from '../../components/common/DataTable';
 import PageHeader from '../../components/common/PageHeader';
 import styles from './Teachers.module.css';
 
-const emptyTeacher = { name: '', email: '', phone: '', subjectsText: '', sections: [], status: 'Active' };
+const emptyTeacher = { name: '', email: '', password: '', phone: '', subjectsText: '', sections: [], status: 'Active' };
 
 function teacherToForm(teacher) {
   return {
     name: teacher.name || '',
     email: teacher.email || '',
+    password: '',
     phone: teacher.phone || '',
     subjectsText: (teacher.subjects || []).join(', '),
     sections: Array.isArray(teacher.sections) ? [...teacher.sections] : [],
@@ -84,10 +85,12 @@ function Teachers() {
       sections: formData.sections,
       status: formData.status,
     };
+    if (formData.password) teacherData.password = formData.password;
 
     try {
       if (currentTeacher) await updateTeacher(currentTeacher.id, teacherData);
       else await createTeacher(teacherData);
+      setFormData({ ...emptyTeacher });
       setIsFormOpen(false);
       setPage(1);
       await refreshTeachers();
@@ -163,6 +166,7 @@ function Teachers() {
         <form className={styles.form} onSubmit={handleSubmit}>
           <label>Name<input name="name" value={formData.name} onChange={updateField} required /></label>
           <label>Email<input type="email" name="email" value={formData.email} onChange={updateField} required /></label>
+          <label>{currentTeacher ? 'Set or reset login password (leave blank to keep it)' : 'Initial password (at least 12 characters)'}<input type="password" name="password" value={formData.password} onChange={updateField} autoComplete="new-password" minLength={12} maxLength={256} required={!currentTeacher} /></label>
           <label>Phone<input type="tel" name="phone" value={formData.phone} onChange={updateField} /></label>
           <label>Subjects, separated by commas<input name="subjectsText" value={formData.subjectsText} onChange={updateField} placeholder="Math, Science" /></label>
           <fieldset className={styles.sectionFieldset}>

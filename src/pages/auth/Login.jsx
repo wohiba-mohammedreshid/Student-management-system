@@ -60,7 +60,7 @@ function Login({ onSignIn, onBack }) {
           {error && <p className={styles.error} role="alert">{error}</p>}
           <button className={styles.submit} type="submit" disabled={submitting}><span>{submitting ? 'Signing in…' : `Sign in as ${roles.find((item) => item.id === role)?.label}`}</span>{!submitting && <ArrowRight size={17} />}</button>
         </form>
-        <div className={styles.demoBox}><span className={styles.demoIcon}><BookOpenCheck size={16} /></span><span className={styles.demoCopy}><strong>Just exploring?</strong><small>Fill in a sample account to preview the portal.</small></span><button type="button" onClick={useExample}>Try demo</button></div>
+        <div className={styles.demoBox}><span className={styles.demoIcon}><BookOpenCheck size={16} /></span><span className={styles.demoCopy}><strong>Just exploring?</strong><small>Other seeded students use student123; teachers use teacher123 with their own email.</small></span><button type="button" onClick={useExample}>Try demo</button></div>
         <div className={styles.secureNote}><ShieldCheck size={15} /><span>Demo access only · Please don’t enter real student information.</span></div>
       </section>
     </div>

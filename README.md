@@ -32,6 +32,8 @@ Open [http://localhost:3000](http://localhost:3000).
 
 These accounts are available after enabling and running the development demo seed described in `server/README.md`. They are sample credentials only.
 
+Active seeded student profiles can sign in with their own email and `student123`; active seeded teacher profiles can sign in with their own email and `teacher123`. Inactive or graduated profiles cannot sign in until activated.
+
 ## Project structure
 
 - `src/components/layout` — dashboard shell, navigation, and role navigation links.

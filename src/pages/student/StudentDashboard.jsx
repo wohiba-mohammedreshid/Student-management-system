@@ -9,7 +9,7 @@ import { formatDate } from '../../utils/dateUtils';
 import styles from '../Dashboards.module.css';
 
 function StudentDashboard({ studentId }) {
-  const { students, attendance, date, loading, error } = useSchoolOverview();
+  const { students, attendance, date, loading, error } = useSchoolOverview({ includeTeachers: false });
   const [selectedId, setSelectedId] = useState('');
   const [courseOverrides, setCourseOverrides] = useState({});
   const [courseCatalog, setCourseCatalog] = useState([]);

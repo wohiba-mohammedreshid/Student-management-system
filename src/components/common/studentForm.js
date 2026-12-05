@@ -7,6 +7,7 @@ const createFormData = (student) => {
   return {
     name: data.name || '',
     email: data.email || '',
+    password: '',
     phone: data.phone || '',
     enrollmentDate: data.enrollmentDate
       ? data.enrollmentDate.split('T')[0]
@@ -54,9 +55,10 @@ const StudentForm = ({
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    const saved = await onSubmit(formData);
+    if (saved) setFormData((current) => ({ ...current, password: '' }));
   };
 
   return (
@@ -82,6 +84,21 @@ const StudentForm = ({
           value={formData.email}
           onChange={handleChange}
           required
+        />
+      </div>
+
+      <div className={styles.formGroup}>
+        <label htmlFor="password">{initialData ? 'Set or reset login password (leave blank to keep it)' : 'Initial password (at least 12 characters)'}</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          value={formData.password}
+          onChange={handleChange}
+          autoComplete="new-password"
+          minLength={12}
+          maxLength={256}
+          required={!initialData}
         />
       </div>
 

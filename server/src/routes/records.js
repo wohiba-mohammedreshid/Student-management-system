@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { getDb } from '../db.js';
 import { allowRoles, requireSession } from '../auth.js';
+import { createProfileAndAccount, deleteProfileAndAccount, isValidInitialPassword, updateProfileAndAccount } from '../profileAccounts.js';
 
 const router = Router();
 const kinds = new Set(['teachers', 'classes', 'courses', 'examinations', 'results']);
@@ -111,7 +112,12 @@ router.post('/records/:kind', requireSession, async (request, response, next) =>
     const record = { ...body, id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     delete record.password;
     if (kind === 'teachers') {
-      if (!String(record.name || '').trim() || !String(record.email || '').includes('@')) throw apiError(400, 'VALIDATION_ERROR', 'Enter a teacher name and valid email.');
+      record.name = String(record.name || '').trim();
+      record.email = String(record.email || '').trim().toLowerCase();
+      if (!record.name || !record.email.includes('@') || !['Active', 'Inactive'].includes(record.status)) {
+        throw apiError(400, 'VALIDATION_ERROR', 'Enter a teacher name, valid email, and valid status.');
+      }
+      if (!isValidInitialPassword(body.password)) throw apiError(400, 'VALIDATION_ERROR', 'Set an initial password between 12 and 256 characters.');
       record.sections = Array.isArray(record.sections) ? [...new Set(record.sections.map(String))] : [];
       record.subjects = Array.isArray(record.subjects) ? [...new Set(record.subjects.map(String))] : [];
     }
@@ -121,7 +127,17 @@ router.post('/records/:kind', requireSession, async (request, response, next) =>
     if (kind === 'results') await validateResult(record, request.auth);
     const root = rootFor(request.auth.schoolId);
     await validateAssignments(kind, record, root);
-    await root.collection(kind).doc(id).set(record);
+    if (kind === 'teachers') {
+      await createProfileAndAccount({
+        schoolId: request.auth.schoolId,
+        profileCollection: 'teachers',
+        profileId: id,
+        profile: record,
+        password: body.password,
+      });
+    } else {
+      await root.collection(kind).doc(id).set(record);
+    }
     return response.status(201).json({ data: record });
   } catch (error) {
     return next(error);
@@ -145,7 +161,26 @@ router.patch('/records/:kind/:id', requireSession, async (request, response, nex
     const updated = { ...current, ...changes, id };
     if (kind === 'results') await validateResult(updated, request.auth);
     await validateAssignments(kind, updated, rootFor(request.auth.schoolId));
-    await ref.set(changes, { merge: true });
+    if (kind === 'teachers') {
+      updated.name = String(updated.name || '').trim();
+      updated.email = String(updated.email || '').trim().toLowerCase();
+      if (!updated.name || !updated.email.includes('@') || !['Active', 'Inactive'].includes(updated.status)) {
+        throw apiError(400, 'VALIDATION_ERROR', 'Enter a teacher name, valid email, and valid status.');
+      }
+      if (request.body?.password !== undefined && request.body.password !== '' && !isValidInitialPassword(request.body.password)) {
+        throw apiError(400, 'VALIDATION_ERROR', 'Set a password between 12 and 256 characters.');
+      }
+      const teacherChanges = { ...changes, name: updated.name, email: updated.email, status: updated.status };
+      await updateProfileAndAccount({
+        schoolId: request.auth.schoolId,
+        profileCollection: 'teachers',
+        profileId: id,
+        changes: teacherChanges,
+        password: request.body?.password || undefined,
+      });
+    } else {
+      await ref.set(changes, { merge: true });
+    }
     return response.json({ data: updated });
   } catch (error) {
     return next(error);
@@ -157,9 +192,17 @@ router.delete('/records/:kind/:id', requireSession, allowRoles('admin'), async (
   if (!kinds.has(kind)) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Record type not found.' } });
   try {
     const ref = rootFor(request.auth.schoolId).collection(kind).doc(id);
-    const snapshot = await ref.get();
-    if (!snapshot.exists) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Record not found.' } });
-    await ref.delete();
+    if (kind === 'teachers') {
+      await deleteProfileAndAccount({
+        schoolId: request.auth.schoolId,
+        profileCollection: 'teachers',
+        profileId: id,
+      });
+    } else {
+      const snapshot = await ref.get();
+      if (!snapshot.exists) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Record not found.' } });
+      await ref.delete();
+    }
     return response.status(204).end();
   } catch (error) {
     return next(error);

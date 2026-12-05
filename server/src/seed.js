@@ -26,29 +26,42 @@ if (!schoolName || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(schoolSlug) || !adminName 
     await adminRef.set({ email: adminEmail, passwordHash: adminPasswordHash, role: 'admin', name: adminName, isActive: true, updatedAt: new Date() }, { merge: true });
 
     if (seedDemoData) {
+      const demoStudentPasswordHash = await bcrypt.hash('student123', 12);
+      const demoTeacherPasswordHash = await bcrypt.hash('teacher123', 12);
+      const demoAdminPasswordHash = await bcrypt.hash('admin123', 12);
       const courses = courseCatalog.map((name) => ({ id: `course-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, code: '', description: '' }));
       const batch = db.batch();
       for (const course of courses) batch.set(schoolRef.collection('courses').doc(course.id), { ...course, classIds: mockClasses.filter((schoolClass) => schoolClass.courseIds.includes(course.id)).map((schoolClass) => schoolClass.id) }, { merge: true });
       for (const schoolClass of mockClasses) batch.set(schoolRef.collection('classes').doc(schoolClass.id), { ...schoolClass, teacherIds: mockTeachers.filter((teacher) => teacher.sections.includes(schoolClass.name)).map((teacher) => teacher.id), studentIds: mockStudents.filter((student) => student.section === schoolClass.name).map((student) => student.id) }, { merge: true });
 
-      const demoTeacher = mockTeachers.find((teacher) => teacher.status === 'Active');
       for (const teacher of mockTeachers) {
         const userId = keyForEmail(teacher.email.toLowerCase());
         batch.set(schoolRef.collection('teachers').doc(teacher.id), { ...teacher, userId }, { merge: true });
-        if (teacher.id === demoTeacher?.id) {
-          batch.set(users.doc(userId), { email: teacher.email.toLowerCase(), passwordHash: await bcrypt.hash('teacher123', 12), role: 'teacher', name: teacher.name, teacherProfileId: teacher.id, isActive: true }, { merge: true });
-        }
+        batch.set(users.doc(userId), {
+          email: teacher.email.toLowerCase(),
+          passwordHash: demoTeacherPasswordHash,
+          role: 'teacher',
+          name: teacher.name,
+          teacherProfileId: teacher.id,
+          isActive: teacher.status === 'Active',
+          updatedAt: new Date(),
+        }, { merge: true });
       }
 
-      const demoStudent = mockStudents.find((student) => student.status === 'Active');
       for (const student of mockStudents) {
-        batch.set(schoolRef.collection('students').doc(student.id), { ...student, courses: [...student.courses] }, { merge: true });
+        const userId = keyForEmail(student.email.toLowerCase());
+        batch.set(schoolRef.collection('students').doc(student.id), { ...student, userId, courses: [...student.courses] }, { merge: true });
+        batch.set(users.doc(userId), {
+          email: student.email.toLowerCase(),
+          passwordHash: demoStudentPasswordHash,
+          role: 'student',
+          name: student.name,
+          studentProfileId: student.id,
+          isActive: student.status === 'Active',
+          updatedAt: new Date(),
+        }, { merge: true });
       }
-      if (demoStudent) {
-        const userId = keyForEmail(demoStudent.email.toLowerCase());
-        batch.set(users.doc(userId), { email: demoStudent.email.toLowerCase(), passwordHash: await bcrypt.hash('student123', 12), role: 'student', name: demoStudent.name, studentProfileId: demoStudent.id, isActive: true }, { merge: true });
-      }
-      batch.set(users.doc(keyForEmail('admin@school.demo')), { email: 'admin@school.demo', passwordHash: await bcrypt.hash('admin123', 12), role: 'admin', name: 'School Administrator', isActive: true }, { merge: true });
+      batch.set(users.doc(keyForEmail('admin@school.demo')), { email: 'admin@school.demo', passwordHash: demoAdminPasswordHash, role: 'admin', name: 'School Administrator', isActive: true }, { merge: true });
       await batch.commit();
     }
 

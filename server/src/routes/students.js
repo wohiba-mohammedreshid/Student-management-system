@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getDb } from '../db.js';
 import { allowRoles, requireSession } from '../auth.js';
+import { createProfileAndAccount, deleteProfileAndAccount, isValidInitialPassword, updateProfileAndAccount } from '../profileAccounts.js';
 
 const router = Router();
 const statuses = new Set(['Active', 'Inactive', 'Graduated']);
@@ -84,10 +85,11 @@ router.post('/', requireSession, allowRoles('admin'), async (request, response, 
   if (!name || !email.includes('@') || !statuses.has(status)) {
     return next(apiError(400, 'VALIDATION_ERROR', 'Enter a name, valid email, and valid status.'));
   }
+  if (!isValidInitialPassword(body.password)) {
+    return next(apiError(400, 'VALIDATION_ERROR', 'Set an initial password between 12 and 256 characters.', { password: 'Use 12 to 256 characters.' }));
+  }
   try {
     const collection = collectionFor(request.auth.schoolId);
-    const existing = await collection.where('email', '==', email).limit(1).get();
-    if (!existing.empty) return next(apiError(409, 'DUPLICATE_RECORD', 'A student with this email already exists.'));
     const assignment = await resolveClass(request.auth.schoolId, body.section);
     const doc = collection.doc();
     const record = {
@@ -102,7 +104,13 @@ router.post('/', requireSession, allowRoles('admin'), async (request, response, 
       createdAt: new Date(),
       updatedAt: new Date(),
     };
-    await doc.set(record);
+    await createProfileAndAccount({
+      schoolId: request.auth.schoolId,
+      profileCollection: 'students',
+      profileId: doc.id,
+      profile: record,
+      password: body.password,
+    });
     return response.status(201).json({ data: normalizeStudent({ ...record, id: doc.id }), studentNumber: `STU-${doc.id.slice(0, 8).toUpperCase()}` });
   } catch (error) {
     return next(error);
@@ -128,13 +136,10 @@ router.patch('/:id', requireSession, allowRoles('admin'), async (request, respon
   if (!name || !email.includes('@') || !statuses.has(status)) {
     return next(apiError(400, 'VALIDATION_ERROR', 'Enter a name, valid email, and valid status.'));
   }
+  if (body.password !== undefined && body.password !== '' && !isValidInitialPassword(body.password)) {
+    return next(apiError(400, 'VALIDATION_ERROR', 'Set a password between 12 and 256 characters.', { password: 'Use 12 to 256 characters.' }));
+  }
   try {
-    const collection = collectionFor(request.auth.schoolId);
-    const ref = collection.doc(request.params.id);
-    const current = await ref.get();
-    if (!current.exists) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Student not found.' } });
-    const duplicate = await collection.where('email', '==', email).limit(2).get();
-    if (duplicate.docs.some((doc) => doc.id !== ref.id)) return next(apiError(409, 'DUPLICATE_RECORD', 'A student with this email already exists.'));
     const assignment = await resolveClass(request.auth.schoolId, body.section);
     const updated = {
       name,
@@ -147,8 +152,14 @@ router.patch('/:id', requireSession, allowRoles('admin'), async (request, respon
       courseIds: Array.isArray(body.courseIds) ? [...new Set(body.courseIds.map(String))] : [],
       updatedAt: new Date(),
     };
-    await ref.update(updated);
-    return response.json({ data: normalizeStudent({ ...updated, id: ref.id }) });
+    await updateProfileAndAccount({
+      schoolId: request.auth.schoolId,
+      profileCollection: 'students',
+      profileId: request.params.id,
+      changes: updated,
+      password: body.password || undefined,
+    });
+    return response.json({ data: normalizeStudent({ ...updated, id: request.params.id }) });
   } catch (error) {
     return next(error);
   }
@@ -156,10 +167,11 @@ router.patch('/:id', requireSession, allowRoles('admin'), async (request, respon
 
 router.delete('/:id', requireSession, allowRoles('admin'), async (request, response, next) => {
   try {
-    const ref = collectionFor(request.auth.schoolId).doc(request.params.id);
-    const snapshot = await ref.get();
-    if (!snapshot.exists) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Student not found.' } });
-    await ref.delete();
+    await deleteProfileAndAccount({
+      schoolId: request.auth.schoolId,
+      profileCollection: 'students',
+      profileId: request.params.id,
+    });
     return response.status(204).end();
   } catch (error) {
     return next(error);

@@ -9,7 +9,7 @@ const resolveTheme = (preference) => preference === 'system'
   ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   : preference;
 
-function DashboardLayout({ children, role, user, currentPage, onNavigate, onSignOut }) {
+function DashboardLayout({ children, role, user, currentPage, onNavigate, onSwitchAccount, onSignOut }) {
   const [menuOpen, setMenuOpen] = useState(false); const [collapsed, setCollapsed] = useState(false);
   const [institution, setInstitution] = useState(getInstitutionSettings);
   const [theme, setTheme] = useState(() => resolveTheme(getUserSettings(user.id).theme || 'light'));
@@ -28,7 +28,7 @@ function DashboardLayout({ children, role, user, currentPage, onNavigate, onSign
   const navigate = (page) => { onNavigate(page); setMenuOpen(false); };
 
   return <div data-theme={theme} className={`app-shell min-h-screen bg-canvas text-brand-950${collapsed ? ' app-shell-collapsed' : ''}`}>
-    <Sidebar links={links} role={role} user={user} currentPage={currentPage} collapsed={collapsed} menuOpen={menuOpen} onNavigate={navigate} onSignOut={onSignOut} onClose={() => setMenuOpen(false)} />
+    <Sidebar links={links} role={role} user={user} currentPage={currentPage} collapsed={collapsed} menuOpen={menuOpen} onNavigate={navigate} onSwitchAccount={onSwitchAccount} onSignOut={onSignOut} onClose={() => setMenuOpen(false)} />
     <div className="app-workspace"><Navbar role={role} user={user} currentPage={currentPage} collapsed={collapsed} menuOpen={menuOpen} institution={institution} links={links} onNavigate={navigate} onMenuToggle={() => setMenuOpen((open) => !open)} onCollapseToggle={() => setCollapsed((value) => !value)} />
       <motion.main key={currentPage} className="app-main mx-auto w-full" initial={reduceMotion ? false : { opacity: 0, y: 7 }} animate={reduceMotion ? undefined : { opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>{children}</motion.main>
     </div>

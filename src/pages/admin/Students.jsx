@@ -73,8 +73,10 @@ const Students = () => {
       }
       setIsFormOpen(false);
       refreshStudents();
+      return true;
     } catch (err) {
       toast.error(err.message || 'Could not save the student record.');
+      return false;
     } finally {
       setIsSubmitting(false);
     }

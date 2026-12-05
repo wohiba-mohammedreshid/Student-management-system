@@ -5,7 +5,7 @@ import { getTeachers } from '../api/teacherApi';
 import { getClasses } from '../api/classApi';
 import { getLocalDate } from '../utils/dateUtils';
 
-export function useSchoolOverview() {
+export function useSchoolOverview({ includeTeachers = true } = {}) {
   const [students, setStudents] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -17,7 +17,8 @@ export function useSchoolOverview() {
   useEffect(() => {
     let isCurrent = true;
     setLoading(true);
-    Promise.all([getStudents(1, 10000), getAttendance(date), getTeachers(), getClasses()])
+    const teacherRequest = includeTeachers ? getTeachers() : Promise.resolve([]);
+    Promise.all([getStudents(1, 10000), getAttendance(date), teacherRequest, getClasses()])
       .then(([result, dayAttendance, teacherRecords, classRecords]) => {
         if (!isCurrent) return;
         setStudents(result.data);
@@ -34,7 +35,7 @@ export function useSchoolOverview() {
       });
 
     return () => { isCurrent = false; };
-  }, [date]);
+  }, [date, includeTeachers]);
 
   return { students, teachers, classes, attendance, date, loading, error };
 }

@@ -17,6 +17,8 @@ The Express backend uses Firebase Admin SDK and Cloud Firestore. The browser cal
 5. Run `npm run dev`. Check `http://localhost:4000/health`; it should return `{ "status": "ok", "database": "firestore" }`.
 6. In the project root, copy `.env.example` to `.env`, then run `npm start` to launch the frontend.
 
+Keep `FRONTEND_ORIGINS` aligned with the frontend's actual origin. Create React App uses `http://localhost:3001` when port 3000 is already occupied.
+
 To load the sample portal records and demo sign-ins, set `SEED_DEMO_DATA=true` before running the seed command. This creates the documented demo accounts and sample records. Use that option only in a development project with sample data.
 
 ## Implemented routes
@@ -24,7 +26,8 @@ To load the sample portal records and demo sign-ins, set `SEED_DEMO_DATA=true` b
 - `GET /health` checks Firestore access.
 - `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, and `POST /api/v1/auth/logout` use an opaque HttpOnly cookie. Only the SHA-256 token hash is stored in Firestore.
 - `GET /api/v1/students?page&limit&search` returns paginated records. Admins can see the school roster, teachers see students in their assigned sections, and students can read only their own profile.
-- `POST`, `PATCH /:id`, and `DELETE /:id` under `/api/v1/students` are administrator-only.
+- Administrator-created students and teachers receive a matching login account. Set an initial password of at least 12 characters in each create form; only a password hash is stored. Editing a profile updates its account email and active status. An optional password in the edit form can reset an existing account or provision login for a legacy profile. Deleting the profile removes its account.
+- `POST`, `PATCH /:id`, and `DELETE /:id` under `/api/v1/students` are administrator-only. Teacher records use the administrator-only `/api/v1/records/teachers` routes.
 
 Firestore stores school-owned data under `schools/{schoolSlug}/{collection}`. Sessions are stored separately in `sessions` and contain a school ID and user ID. Requests use the school and role from the validated session, never values supplied by the browser.
 
