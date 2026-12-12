@@ -72,10 +72,13 @@ function Attendance({ user }) {
     setError('');
     setSavedMessage('');
     try {
-      const savedStatuses = await saveAttendance(date, statuses);
+      const { data: savedStatuses, notificationSummary } = await saveAttendance(date, statuses);
       setStatuses(savedStatuses);
       setSavedMessage('Attendance saved for this date.');
       toast.success('Attendance saved.');
+      if (notificationSummary?.warning) toast.error(notificationSummary.warning);
+      else if (notificationSummary?.emailFailed) toast.error(`${notificationSummary.emailFailed} notification email(s) could not be sent.`);
+      else if (notificationSummary?.emailNotConfigured) toast('Some users opted into email alerts, but SMTP is not configured.', { icon: 'ℹ️' });
     } catch (saveError) {
       setError(saveError.message || 'Could not save attendance.');
       toast.error(saveError.message || 'Could not save attendance.');

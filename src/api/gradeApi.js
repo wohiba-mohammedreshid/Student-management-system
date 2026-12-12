@@ -61,9 +61,9 @@ export async function saveGrade(_teacherId, studentId, course, score, exam = nul
   };
   const existing = results.find((item) => item.studentId === studentId && item.course === course && (item.examId || null) === (exam?.id || null));
   if (existing) {
-    const { data } = await apiRequest(`/records/results/${encodeURIComponent(existing.id)}`, { method: 'PATCH', body: JSON.stringify(result) });
-    return data;
+    const response = await apiRequest(`/records/results/${encodeURIComponent(existing.id)}`, { method: 'PATCH', body: JSON.stringify(result) });
+    return { ...response.data, notificationSummary: response.notificationSummary };
   }
-  const { data } = await apiRequest('/records/results', { method: 'POST', body: JSON.stringify(result) });
-  return data;
+  const response = await apiRequest('/records/results', { method: 'POST', body: JSON.stringify(result) });
+  return { ...response.data, notificationSummary: response.notificationSummary };
 }

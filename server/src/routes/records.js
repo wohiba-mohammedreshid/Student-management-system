@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { getDb } from '../db.js';
 import { allowRoles, requireSession } from '../auth.js';
 import { createProfileAndAccount, deleteProfileAndAccount, isValidInitialPassword, updateProfileAndAccount } from '../profileAccounts.js';
+import { notifyStudent } from '../notificationService.js';
 
 const router = Router();
 const kinds = new Set(['teachers', 'classes', 'courses', 'examinations', 'results']);
@@ -17,6 +18,15 @@ function apiError(status, code, message) {
 
 function recordRows(snapshot) {
   return snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
+}
+
+async function notifyStudentSafely(notification) {
+  try {
+    return await notifyStudent(notification);
+  } catch (error) {
+    console.error('Record saved but its notification could not be created:', error.message);
+    return { warning: 'The record was saved, but its notification could not be created.' };
+  }
 }
 
 async function readTeacherSections(auth) {
@@ -138,7 +148,16 @@ router.post('/records/:kind', requireSession, async (request, response, next) =>
     } else {
       await root.collection(kind).doc(id).set(record);
     }
-    return response.status(201).json({ data: record });
+    const notificationSummary = kind === 'results'
+      ? await notifyStudentSafely({
+        schoolRef: root,
+        studentId: record.studentId,
+        eventType: 'results',
+        title: `New result posted: ${record.course}`,
+        message: `${record.examName || 'Your result'}: ${record.score}%${record.grade ? ` (${record.grade})` : ''}.`,
+      })
+      : undefined;
+    return response.status(201).json({ data: record, ...(notificationSummary ? { notificationSummary } : {}) });
   } catch (error) {
     return next(error);
   }
@@ -181,7 +200,18 @@ router.patch('/records/:kind/:id', requireSession, async (request, response, nex
     } else {
       await ref.set(changes, { merge: true });
     }
-    return response.json({ data: updated });
+    const resultChanged = kind === 'results'
+      && (Number(current.score) !== Number(updated.score) || current.grade !== updated.grade);
+    const notificationSummary = resultChanged
+      ? await notifyStudentSafely({
+        schoolRef: rootFor(request.auth.schoolId),
+        studentId: updated.studentId,
+        eventType: 'results',
+        title: `Result updated: ${updated.course}`,
+        message: `${updated.examName || 'Your result'}: ${updated.score}%${updated.grade ? ` (${updated.grade})` : ''}.`,
+      })
+      : undefined;
+    return response.json({ data: updated, ...(notificationSummary ? { notificationSummary } : {}) });
   } catch (error) {
     return next(error);
   }
@@ -263,14 +293,37 @@ router.put('/attendance', requireSession, allowRoles('admin', 'teacher'), async 
     }
     const allowedStatuses = new Set(['Present', 'Absent', 'Late', 'Excused']);
     const filteredStatuses = Object.fromEntries(Object.entries(statuses).filter(([, status]) => allowedStatuses.has(status)));
+    const attendanceRef = rootFor(request.auth.schoolId).collection('attendance').doc(date);
+    const currentAttendance = await attendanceRef.get();
+    const priorStatuses = currentAttendance.data()?.statuses || {};
     if (request.auth.role === 'teacher') {
       const sections = await readTeacherSections(request.auth);
       const students = await rootFor(request.auth.schoolId).collection('students').get();
       const allowedIds = new Set(students.docs.filter((student) => sections.includes(student.data().section)).map((student) => student.id));
       if (Object.keys(filteredStatuses).some((studentId) => !allowedIds.has(studentId))) return response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You can only record attendance for your assigned students.' } });
     }
-    await rootFor(request.auth.schoolId).collection('attendance').doc(date).set({ date, statuses: filteredStatuses, updatedAt: new Date().toISOString(), updatedBy: request.auth.id });
-    return response.json({ data: filteredStatuses });
+    await attendanceRef.set({ date, statuses: filteredStatuses, updatedAt: new Date().toISOString(), updatedBy: request.auth.id });
+    const changedEntries = Object.entries(filteredStatuses).filter(([studentId, status]) => priorStatuses[studentId] !== status);
+    let notificationSummary;
+    try {
+      const summaries = await Promise.all(changedEntries.map(([studentId, status]) => notifyStudent({
+        schoolRef: rootFor(request.auth.schoolId),
+        studentId,
+        eventType: 'attendance',
+        title: 'Attendance updated',
+        message: `Your attendance for ${date} was marked ${status}.`,
+      })));
+      notificationSummary = summaries.reduce((total, summary) => ({
+        created: total.created + (summary.created || 0),
+        emailSent: total.emailSent + (summary.emailSent || 0),
+        emailFailed: total.emailFailed + (summary.emailFailed || 0),
+        emailNotConfigured: total.emailNotConfigured + (summary.emailNotConfigured || 0),
+      }), { created: 0, emailSent: 0, emailFailed: 0, emailNotConfigured: 0 });
+    } catch (error) {
+      console.error('Attendance saved but notifications could not be created:', error.message);
+      notificationSummary = { warning: 'Attendance was saved, but notifications could not be created.' };
+    }
+    return response.json({ data: filteredStatuses, notificationSummary });
   } catch (error) {
     return next(error);
   }

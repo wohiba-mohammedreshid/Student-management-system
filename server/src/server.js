@@ -8,10 +8,17 @@ import { getDb, checkFirestore } from './db.js';
 import { allowRoles, clearSessionCookie, createSession, findSession, getSessionToken, requireSession, revokeSession, sessionUser, setSessionCookie } from './auth.js';
 import studentRoutes from './routes/students.js';
 import recordRoutes from './routes/records.js';
+import notificationRoutes from './routes/notifications.js';
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
-const frontendOrigins = (process.env.FRONTEND_ORIGINS || 'http://localhost:3000').split(',').map((origin) => origin.trim()).filter(Boolean);
+const configuredFrontendOrigins = (process.env.FRONTEND_ORIGINS || 'http://localhost:3000').split(',').map((origin) => origin.trim()).filter(Boolean);
+const frontendOrigins = [...new Set(configuredFrontendOrigins.flatMap((origin) => {
+  const parsed = new URL(origin);
+  if (parsed.hostname !== 'localhost' && parsed.hostname !== '127.0.0.1') return [origin];
+  parsed.hostname = parsed.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+  return [origin, parsed.origin];
+}))];
 
 app.disable('x-powered-by');
 app.use(cors({ origin: frontendOrigins, credentials: true }));
@@ -93,6 +100,7 @@ app.post('/api/v1/auth/logout', requireSession, async (request, response, next) 
 });
 
 app.use('/api/v1/students', studentRoutes);
+app.use('/api/v1', notificationRoutes);
 app.use('/api/v1', recordRoutes);
 
 app.get('/api/v1/admin/ping', requireSession, allowRoles('admin'), (request, response) => {

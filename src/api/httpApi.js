@@ -1,4 +1,15 @@
-const API_BASE_URL = (process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000/api/v1').replace(/\/$/, '');
+const configuredApiBaseUrl = (process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000/api/v1').replace(/\/$/, '');
+const API_BASE_URL = (() => {
+  if (typeof window === 'undefined' || !/^https?:\/\//i.test(configuredApiBaseUrl)) return configuredApiBaseUrl;
+
+  const apiUrl = new URL(configuredApiBaseUrl);
+  const localHosts = ['localhost', '127.0.0.1'];
+  const frontendHost = window.location.hostname.toLowerCase();
+  if (localHosts.includes(apiUrl.hostname) && localHosts.includes(frontendHost)) {
+    apiUrl.hostname = frontendHost;
+  }
+  return apiUrl.toString().replace(/\/$/, '');
+})();
 
 export async function apiRequest(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {

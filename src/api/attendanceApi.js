@@ -12,9 +12,8 @@ export async function getAttendanceHistory(fromDate, toDate) {
 }
 
 export async function saveAttendance(date, studentStatuses) {
-  const { data } = await apiRequest(`/attendance?date=${encodeURIComponent(date)}`, {
+  return apiRequest(`/attendance?date=${encodeURIComponent(date)}`, {
     method: 'PUT',
     body: JSON.stringify({ date, statuses: studentStatuses }),
   });
-  return data;
 }

@@ -73,6 +73,9 @@ function TeacherResults({ teacherId }) {
       setGrades((current) => [...current.filter((grade) => grade.course !== selectedCourse), savedGrade]);
       setMessage(`Mark saved. Calculated grade: ${savedGrade.grade}.`);
       toast.success(`Mark saved with grade ${savedGrade.grade}.`);
+      if (savedGrade.notificationSummary?.warning) toast.error(savedGrade.notificationSummary.warning);
+      else if (savedGrade.notificationSummary?.emailFailed) toast.error(`${savedGrade.notificationSummary.emailFailed} notification email(s) could not be sent.`);
+      else if (savedGrade.notificationSummary?.emailNotConfigured) toast('Some users opted into email alerts, but SMTP is not configured.', { icon: 'ℹ️' });
     } catch (saveError) { setError(saveError.message || 'Could not save this mark.'); toast.error(saveError.message || 'Could not save this mark.'); }
     finally { setSaving(false); }
   };

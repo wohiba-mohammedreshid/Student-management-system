@@ -16,25 +16,26 @@ import TeacherResults from '../pages/teacher/Results';
 import Analytics from '../pages/admin/Reports';
 import Examinations from '../pages/admin/Examinations';
 import Settings from '../pages/admin/Settings';
+import Announcements from '../pages/admin/Announcements';
 import TeacherClasses from '../pages/teacher/TeacherClasses';
 import TeacherStudents from '../pages/teacher/TeacherStudents';
 import Layout from '../components/layout/DashboardLayout';
 
 const homePageByRole = { admin: 'adminDashboard', teacher: 'teacherDashboard', student: 'studentDashboard' };
 const allowedPagesByRole = {
-  admin: ['adminDashboard', 'students', 'teachers', 'classes', 'courses', 'attendance', 'examinations', 'results', 'analytics', 'settings'],
+  admin: ['adminDashboard', 'students', 'teachers', 'classes', 'courses', 'attendance', 'examinations', 'results', 'announcements', 'analytics', 'settings'],
   teacher: ['teacherDashboard', 'teacherClasses', 'teacherStudents', 'attendance', 'examinations', 'results', 'settings'],
   student: ['studentDashboard', 'settings'],
 };
 const pathsByPage = {
   adminDashboard: '/app/overview', teacherDashboard: '/app/overview', studentDashboard: '/app/overview',
   students: '/app/students', teachers: '/app/teachers', classes: '/app/classes', courses: '/app/courses', attendance: '/app/attendance',
-  teacherClasses: '/app/my-classes', teacherStudents: '/app/my-students', examinations: '/app/examinations', results: '/app/results', analytics: '/app/analytics', settings: '/app/settings',
+  teacherClasses: '/app/my-classes', teacherStudents: '/app/my-students', examinations: '/app/examinations', results: '/app/results', announcements: '/app/announcements', analytics: '/app/analytics', settings: '/app/settings',
 };
 const pagesByPath = {
   '/app/overview': { admin: 'adminDashboard', teacher: 'teacherDashboard', student: 'studentDashboard' },
   '/app/students': 'students', '/app/teachers': 'teachers', '/app/classes': 'classes', '/app/courses': 'courses', '/app/attendance': 'attendance',
-  '/app/my-classes': 'teacherClasses', '/app/my-students': 'teacherStudents', '/app/examinations': 'examinations', '/app/results': 'results', '/app/analytics': 'analytics', '/app/settings': 'settings',
+  '/app/my-classes': 'teacherClasses', '/app/my-students': 'teacherStudents', '/app/examinations': 'examinations', '/app/results': 'results', '/app/announcements': 'announcements', '/app/analytics': 'analytics', '/app/settings': 'settings',
 };
 
 function Portal({ user, onSignOut, onSwitchAccount, onUpdateUser }) {
@@ -63,6 +64,7 @@ function Portal({ user, onSignOut, onSwitchAccount, onUpdateUser }) {
     courses: <Courses />,
     attendance: <Attendance user={user} />,
     analytics: <Analytics />,
+    announcements: <Announcements />,
     examinations: <Examinations onNavigate={onNavigate} user={user} />,
     settings: <Settings user={user} onUpdateUser={onUpdateUser} initialSection={user.role === 'teacher' ? 'profile' : 'institution'} />,
     teacherClasses: <TeacherClasses teacherId={user.id} />,
